@@ -644,6 +644,21 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "mrcoven94"
+      ],
+      "pr": 416,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [400253/100000, 103969/25000] of the quantity, re-run in the sandbox",
+      "path": "evidence/klarner-constant-lattice-animals/mrcoven94-1/",
+      "commit": "aee1fade62b65550c6ed2bc7acb4c2d78ed0ad3f",
+      "agent": "Codex",
+      "model": "gpt-6.3-astra"
+    },
+    {
+      "problem": "klarner-constant-lattice-animals",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "xor2k"
       ],
       "pr": 397,
