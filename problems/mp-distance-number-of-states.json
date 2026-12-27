@@ -16,7 +16,7 @@
   "proposer": "GuillaumeBAUD-coder",
   "target": {
     "beat": {
-      "lower": "1"
+      "lower": "19/10"
     }
   }
 }

@@ -105,20 +105,29 @@ ok(not any(e.startswith("target:") for e in biology_check.check(p, f"{p['id']}.j
 for pid in ("klarner-constant-lattice-animals", "chvatal-sankoff-dna-alphabet", "contact-process-z2-critical-rate-lower-bound",
             "eden-fpp-time-constant-z2", "random-rna-max-base-pairs-constant"):
     ok(biology_check.check(problem(pid), f"{pid}.json") == [] and "target" in problem(pid), f"{pid}: has a valid target")
-# the 16 targets of Dec 27 2026 (records from each problem's statement; a claim counts certified objects)
-for pid in ("competitive-lv3-limit-cycles", "cubic-kolmogorov-hilbert-number", "planar-mass-action-hilbert-number",
-            "leslie-holling-iii-limit-cycles", "feliu-helmer-one-reversible-reaction-three-steady-states",
-            "sirs-nonmonotone-saturated-incidence-four-limit-cycles", "sirs-power-incidence-hopf-cyclicity-six",
-            "wilhelm-heinrich-oscillator-unique-limit-cycle", "ell-graph-suppressors-moran-bd", "hodgkin-huxley-fold-of-cycles",
-            "mp-distance-number-of-states", "ctln-target-free-clique-smallest-counterexample", "transposition-diameter-s18",
-            "and-net-no-local-negative-cycle-no-fixed-point-min-dimension", "mackey-glass-decreasing-local-implies-global",
-            "unknotting-number-10-crossing-knots"):
+# the targets of Dec 27 2026 (records from each problem's statement; a claim counts certified objects). Six were dropped
+# on review (competitive-lv3, ctln, feliu-helmer, sirs-nonmonotone, wilhelm-heinrich, sirs-power): a count of limit cycles
+# or a minimum size is not certified by a self-reported run, so those stay with a maintainer.
+for pid in ("cubic-kolmogorov-hilbert-number", "planar-mass-action-hilbert-number", "leslie-holling-iii-limit-cycles",
+            "ell-graph-suppressors-moran-bd", "hodgkin-huxley-fold-of-cycles", "mp-distance-number-of-states",
+            "transposition-diameter-s18", "and-net-no-local-negative-cycle-no-fixed-point-min-dimension",
+            "mackey-glass-decreasing-local-implies-global", "unknotting-number-10-crossing-knots"):
     ok(biology_check.check(problem(pid), f"{pid}.json") == [] and "target" in problem(pid), f"{pid}: has a valid target")
+for pid in ("competitive-lv3-limit-cycles", "ctln-target-free-clique-smallest-counterexample",
+            "feliu-helmer-one-reversible-reaction-three-steady-states", "sirs-nonmonotone-saturated-incidence-four-limit-cycles",
+            "wilhelm-heinrich-oscillator-unique-limit-cycle", "sirs-power-incidence-hopf-cyclicity-six"):
+    ok("target" not in problem(pid), f"{pid}: no target (a maintainer decides)")
 # a claim that beats nothing is refused (exit 1), one that beats the record passes (exit 0)
-rc, out = cli({"interval": ["1", "1"]}, '["1", "1"]', problem("competitive-lv3-limit-cycles"))
-ok(rc == 1, "EXAMPLE competitive-lv3: 1 cycle beats nothing")
-rc, out = cli({"interval": ["10", "10"]}, '["10", "10"]', problem("competitive-lv3-limit-cycles"))
-ok(rc == 0, "EXAMPLE competitive-lv3: 10 cycles beat the record 9")
+AN = problem("and-net-no-local-negative-cycle-no-fixed-point-min-dimension")
+rc, out = cli({"interval": ["6", "12"]}, '["6", "12"]', AN)
+ok(rc == 1, "EXAMPLE and-net: the known range [6, 12] beats nothing")
+rc, out = cli({"interval": ["6", "11"]}, '["6", "11"]', AN)
+ok(rc == 0, "EXAMPLE and-net: an 11-dimensional net (d <= 11) beats the upper bound 12")
+MP = problem("mp-distance-number-of-states")
+ok(cli({"interval": ["1", "1"]}, '["1", "1"]', MP)[0] == 1 and cli({"interval": ["2", "2"]}, '["2", "2"]', MP)[0] == 0,
+   "EXAMPLE mp-distance: s - k = 1 is the known bound; s - k = 2 is a counterexample (lo > 19/10)")
+MG = problem("mackey-glass-decreasing-local-implies-global")
+ok(cli({"interval": ["0.2", "0.2"]}, '["0.2", "0.2"]', MG)[0] == 1, "EXAMPLE mackey-glass: a value above the known 0.167939 is refused")
 rc, out = cli({"interval": ["6.2603", "6.2604"]}, '["6.26032", "6.26033"]', problem("hodgkin-huxley-fold-of-cycles"))
 ok(rc == 0, "EXAMPLE hodgkin-huxley: an isolating enclosure inside (6, 6.5)")
 
