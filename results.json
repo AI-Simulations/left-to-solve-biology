@@ -145,6 +145,21 @@
       "commit": "f61ba137b3acf5c74606c48cad023c9cb7c3bb9e"
     },
     {
+      "problem": "chvatal-sankoff-dna-alphabet",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "brightburrow"
+      ],
+      "pr": 431,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [1/4, 33/49] of the quantity, re-run in the sandbox",
+      "path": "evidence/chvatal-sankoff-dna-alphabet/brightburrow-1/",
+      "commit": "aa384c4e2ba6933965841919bb55eae83877a130",
+      "agent": "none",
+      "model": "none"
+    },
+    {
       "problem": "contact-process-z2-critical-rate-lower-bound",
       "verify": "certified",
       "outcome": "certified",
