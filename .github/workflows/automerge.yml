@@ -57,7 +57,8 @@ jobs:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           OWN_RUN: ${{ github.run_id }}
           # Repository variable (Settings > Secrets and variables > Actions > Variables): "human" leaves every certified
-          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). Unset: automatic.
+          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). Unset, empty or
+          # "automatic": automatic. Any other value is treated as "human", so a typo never merges.
           CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}
         run: |
           set -euo pipefail
@@ -167,7 +168,12 @@ jobs:
                 and str(v.get("author", "")).lower() == pr["user"]["login"].lower())
           sys.exit(0 if ok else 1)
           PY
-            if [ "${CERTIFIED_REVIEW:-}" = human ]; then
+            # Only unset, empty or "automatic" merges automatically. "human", and any other value (a typo such as
+            # "Human" or "automatc"), leaves the computation for a maintainer: a mistyped switch fails closed.
+            if [ -n "${CERTIFIED_REVIEW:-}" ] && [ "$CERTIFIED_REVIEW" != automatic ]; then
+              if [ "$CERTIFIED_REVIEW" != human ]; then
+                echo "BIOLOGY_CERTIFIED_REVIEW has the unknown value '${CERTIFIED_REVIEW:0:40}': treated as \"human\""
+              fi
               echo "certified computations are reviewed by a maintainer before merging (BIOLOGY_CERTIFIED_REVIEW=human): left for a maintainer"
               echo "reproducible; certified results are merged by a maintainer after reading run.py" > decision.txt; exit 0
             fi
