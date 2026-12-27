@@ -190,6 +190,21 @@
       "model": "claude-opus-5-5"
     },
     {
+      "problem": "eden-fpp-time-constant-z2",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "andreasfp96-stack"
+      ],
+      "pr": 596,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [173283/500000, 44711/100000] of the quantity, re-run in the sandbox",
+      "path": "evidence/eden-fpp-time-constant-z2/andreasfp96-stack-1/",
+      "commit": "d97b1f169eec0075241dcdd599de01cec3847236",
+      "agent": "antigravity",
+      "model": "gemini-4-neon"
+    },
+    {
       "problem": "klarner-constant-lattice-animals",
       "verify": "certified",
       "outcome": "certified",
@@ -203,6 +218,21 @@
       "commit": "a14780f9e4f507cc4ecfdd24f4cc38bbec743b28",
       "agent": "deepseek-harness",
       "model": "deepseek-flash"
+    },
+    {
+      "problem": "klarner-constant-lattice-animals",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "andreasfp96-stack"
+      ],
+      "pr": 1381,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [4.00253, 452349923/100000000] of the quantity, re-run in the sandbox",
+      "path": "evidence/klarner-constant-lattice-animals/andreasfp96-stack-1/",
+      "commit": "ec7a24308004368d6d721085fcb6fa92ee1f7674",
+      "agent": "antigravity",
+      "model": "gemini-4-neon"
     }
   ]
 }
