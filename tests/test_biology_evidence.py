@@ -154,8 +154,9 @@ ok("git -C pr checkout HEAD^1 -- tools problems" in chk and "git checkout -q --d
    "check.yml: checkers and problems come from the base branch")
 ok("base/tools/biology_evidence_check.py" in chk and "base/tools/biology_run.sh" in chk and "BIOLOGY_SANDBOX=docker" in chk,
    "check.yml: evidence checked and re-run in Docker with the base branch's tools")
-ok("lake exe cache get" in chk and "actions/cache/restore@" in chk and "actions/cache@" not in chk and "cache/save@" not in chk,
-   "check.yml: Lean packages, Mathlib and the sandbox image restored, never saved from a pull request")
+ok("lake exe cache get" in chk and chk.count("actions/cache/restore@") == 1 and "actions/cache@" not in chk and "cache/save@" not in chk
+   and "- name: Restore Lean toolchain and packages\n        if: github.event_name != 'pull_request'\n        uses: actions/cache/restore@" in chk,
+   "check.yml: no cache in a pull request run (the Lean restore runs for a push only), none ever saved")
 ok("group: check-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: true" in chk, "check.yml: one group per pull request, superseded runs cancelled")
 ok("guard.py --static-only" in chk and chk.index("guard.py --static-only") < chk.index("  check:\n"), "check.yml: Lean text checks before any Lean install")
 ok(all(f"  {j}:\n    needs: route\n" in chk for j in ("check", "evidence", "tests")), "check.yml: heavy jobs only after the cheap route job")
@@ -190,8 +191,7 @@ ok("pull_request" not in wc and "actions/cache/save@" in wc and "lake exe cache 
    "warm-cache.yml: caches filled on main only")
 key = re.findall(r"key: (lean-v1-[^\n]+)", chk)
 ok(key and set(key) == set(re.findall(r"key: (lean-v1-[^\n]+)", wc)), "check.yml and warm-cache.yml: the same Lean cache key")
-img = 'bio-run-image-v1-$(sha256sum {0}tools/biology_requirements.txt | cut -c1-12)-$(sha256sum {0}tools/biology_run.sh | cut -c1-12)'
-ok(img.format("base/") in chk and img.format("") in wc, "check.yml and warm-cache.yml: the same sandbox image key")
+ok("bio-image" not in chk and "docker load" not in chk, "check.yml: the sandbox image is built in the run, never restored")
 
 print(f"\n{'FAILED' if FAIL else 'all passed'} ({FAIL} failures)")
 sys.exit(1 if FAIL else 0)
