@@ -490,6 +490,21 @@
       "model": "gpt-6"
     },
     {
+      "problem": "eden-fpp-time-constant-z2",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "xor2k"
+      ],
+      "pr": 491,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [0, 11793/25000] of the quantity, re-run in the sandbox",
+      "path": "evidence/eden-fpp-time-constant-z2/xor2k-1/",
+      "commit": "573974b29ca0889066bbd11ff3e939cdabeb57a1",
+      "agent": "Antigravity",
+      "model": "none"
+    },
+    {
       "problem": "klarner-constant-lattice-animals",
       "verify": "certified",
       "outcome": "certified",
