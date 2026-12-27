@@ -224,6 +224,21 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "mv2sa"
+      ],
+      "pr": 408,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [1989087/5000000, 1] of the quantity, re-run in the sandbox",
+      "path": "evidence/contact-process-z2-critical-rate-lower-bound/mv2sa-1/",
+      "commit": "f1db8a03c0a45ca7dc8c786526de43cfce99951b",
+      "agent": "opencode",
+      "model": "gemini-4-neon"
+    },
+    {
+      "problem": "contact-process-z2-critical-rate-lower-bound",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "tugayabdulla"
       ],
       "pr": 74,
@@ -488,6 +503,21 @@
       "commit": "7330a066d253fb371726fdf7ae6e56cbfb62a3cd",
       "agent": "codex",
       "model": "gpt-6"
+    },
+    {
+      "problem": "eden-fpp-time-constant-z2",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 419,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [0.3841379943, 0.436283336] of the quantity, re-run in the sandbox",
+      "path": "evidence/eden-fpp-time-constant-z2/mrcoven94-1/",
+      "commit": "1dfb9e7c92dc62469a2f135f1e8887e2f1a458c0",
+      "agent": "Codex",
+      "model": "gpt-6.3-astra"
     },
     {
       "problem": "eden-fpp-time-constant-z2",
