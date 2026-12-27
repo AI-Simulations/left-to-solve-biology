@@ -284,6 +284,35 @@ rc, out = verify({"interval": ["11/16", "11/16"], "cell": "(3,4)"}, {"w": 2, "k"
 ok(rc == 1, "EXAMPLE minimizer: a claim for another cell is refused")
 ok(biology_check.check(MZ, "minimizer-density-lower-bound-dna.json") == [], "minimizer: its per-cell target is valid")
 
+# --- perfect phylogeny: the exact compatibility search against known characterizations
+PP = problem("perfect-phylogeny-local-obstructions-four-states")
+import itertools  # noqa: E402
+import perfect_phylogeny_local_obstructions_four_states as ppc  # noqa: E402
+random.seed(17)
+agree2 = agree3 = True
+for _ in range(200):   # binary characters: compatible iff every pair passes the four-gamete test
+    k = random.randint(2, 6)
+    rows = list({tuple(random.randint(1, 2) for _ in range(k)) for _ in range(random.randint(3, 9))})
+    pairs = all(len({(r[a], r[b]) for r in rows}) < 4 for a, b in itertools.combinations(range(k), 2))
+    agree2 &= ppc.compatible(rows, list(range(k))) == pairs
+for _ in range(200):   # 3-state characters: compatible iff every triple is (f(3) = 3)
+    k = random.randint(4, 6)
+    rows = list({tuple(random.randint(1, 3) for _ in range(k)) for _ in range(random.randint(4, 8))})
+    agree3 &= ppc.compatible(rows, list(range(k))) == all(ppc.compatible(rows, list(c)) for c in itertools.combinations(range(k), 3))
+ok(agree2, "perfect phylogeny: the search agrees with the four-gamete test on 200 random binary EXAMPLE matrices")
+ok(agree3, "perfect phylogeny: the search agrees with f(3) = 3 (triples decide) on 200 random 3-state EXAMPLE matrices")
+M4 = [[3, 4, 1, 4], [2, 2, 2, 3], [1, 2, 3, 1], [4, 3, 2, 3], [3, 1, 3, 2], [4, 3, 4, 3], [4, 3, 2, 4]]   # EXAMPLE, random search
+stub = dict(PP, target={"cells": {"r=4": {"beat": {"lower": "3"}}}})
+rc, out = verify({"interval": ["4", "4"], "cell": "r=4"}, {"r": 4, "matrix": M4}, stub)
+ok(rc == 0, "EXAMPLE perfect phylogeny: a minimally incompatible set of 4 four-state characters verifies against a stub record")
+rc, out = verify({"interval": ["4", "4"], "cell": "r=4"}, {"r": 4, "matrix": M4}, PP)
+ok(rc == 1, "EXAMPLE perfect phylogeny: 4 characters do not beat the record 5")
+rc, out = verify({"interval": ["5", "5"], "cell": "r=4"}, {"r": 4, "matrix": [row + [row[0]] for row in M4]}, stub)
+ok(rc == 1 and "not minimal" in out, "EXAMPLE perfect phylogeny: adding a fifth character keeps it incompatible without it: not minimal")
+rc, out = verify({"interval": ["4", "4"], "cell": "r=4"}, {"r": 4, "matrix": [[1, 1, 1, 1], [2, 2, 2, 2]]}, stub)
+ok(rc == 1 and "compatible" in out, "EXAMPLE perfect phylogeny: a compatible set is refused")
+ok(biology_check.check(PP, "perfect-phylogeny-local-obstructions-four-states.json") == [], "perfect phylogeny: its per-cell target is valid")
+
 # --- the cell key in biology_claim.py (what biology_run.sh checks for every certified problem)
 ok(pc.against_target({"interval": ["153", "153"], "cell": "GC(10,6,5)"}, DNA)[0] == 0, "EXAMPLE dna-codes: 153 in GC(10,6,5) establishes the target")
 ok(pc.against_target({"interval": ["152", "152"], "cell": "GC(10,6,5)"}, DNA)[0] == 1, "EXAMPLE dna-codes: 152 in GC(10,6,5) does not")
