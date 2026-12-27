@@ -175,6 +175,21 @@
       "model": "gemini-4-neon"
     },
     {
+      "problem": "chvatal-sankoff-dna-alphabet",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 412,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [0, 237/352] of the quantity, re-run in the sandbox",
+      "path": "evidence/chvatal-sankoff-dna-alphabet/mrcoven94-1/",
+      "commit": "645f71131aaca4d9308f917c8ba0801a83e5a041",
+      "agent": "Codex",
+      "model": "gpt-6.3-astra"
+    },
+    {
       "problem": "contact-process-z2-critical-rate-lower-bound",
       "verify": "certified",
       "outcome": "certified",
@@ -441,6 +456,21 @@
       "summary": "Certified enclosure [0.30, 0.437746159590] of the quantity, re-run in the sandbox",
       "path": "evidence/eden-fpp-time-constant-z2/lucasfreund2-cmd-1/",
       "commit": "9e26afad348799d99b5856701f12b4203798ecda",
+      "agent": "codex",
+      "model": "gpt-6"
+    },
+    {
+      "problem": "eden-fpp-time-constant-z2",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "matthew-walters"
+      ],
+      "pr": 361,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [0.30, 0.437772015660] of the quantity, re-run in the sandbox",
+      "path": "evidence/eden-fpp-time-constant-z2/matthew-walters-1/",
+      "commit": "7330a066d253fb371726fdf7ae6e56cbfb62a3cd",
       "agent": "codex",
       "model": "gpt-6"
     },
