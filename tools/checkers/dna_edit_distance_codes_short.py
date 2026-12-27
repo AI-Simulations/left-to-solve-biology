@@ -11,6 +11,9 @@ OBJECT = '{"n": n, "d": d, "words": [codewords over ACGT]}'
 MAX_N, MAX_WORDS = 10, 2000
 
 
+SIDE = "lower"   # the object shows the quantity is at least its value
+
+
 class Refused(Exception):
     pass
 

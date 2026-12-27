@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import biology_check  # noqa: E402
 import biology_claim as pc  # noqa: E402
 import biology_evidence_check as ec  # noqa: E402
+import biology_verify as bv  # noqa: E402
 
 FAIL = 0
 
@@ -252,6 +253,15 @@ ok(ctc.hurwitz(P(-1, -2, -3, -4)) and not ctc.hurwitz(P(-1, -2, 5)) and not ctc.
    "ctln: the Routh test accepts roots -1..-4 and rejects a positive root and a complex pair with positive real part")
 ok(ctc.charpoly([[Fr(1), Fr(2)], [Fr(3), Fr(4)]]) == [1, -5, -2], "ctln: characteristic polynomial of [[1,2],[3,4]] is t^2 - 5t - 2")
 ok(biology_check.check(CT, "ctln-target-free-clique-smallest-counterexample.json") == [], "ctln: its target is valid")
+
+# --- one side only: a checked object counts only on the side it bounds
+two = dict(CT, target={"known": ["5", "6"], "beat": {"lower": "5", "upper": "6"}})
+rc, out = verify({"interval": ["6", "6"]}, GEN, two)
+ok(rc == 1, "ctln with a two-sided target: a 6-neuron counterexample does not count as a lower bound 6 > 5")
+ok(bv.one_side(two, "upper")["target"] == {"known": ["5", "6"], "beat": {"upper": "6"}}, "one_side keeps only the beat the object can bound")
+ok("target" not in bv.one_side(dict(CT, target={"beat": {"lower": "5"}}), "upper"), "one_side: nothing left on that side: no target (a maintainer)")
+rc, out = verify({"interval": ["6", "6"]}, GEN, dict(CT, target={"beat": {"lower": "5"}}))
+ok(rc == 3, "ctln: a target with only the other side goes to a maintainer (exit 3)")
 
 # --- the cell key in biology_claim.py (what biology_run.sh checks for every certified problem)
 ok(pc.against_target({"interval": ["153", "153"], "cell": "GC(10,6,5)"}, DNA)[0] == 0, "EXAMPLE dna-codes: 153 in GC(10,6,5) establishes the target")

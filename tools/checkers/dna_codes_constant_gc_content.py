@@ -13,6 +13,9 @@ COMP = {"A": "T", "T": "A", "C": "G", "G": "C"}
 BITS = {"A": 0, "C": 1, "G": 2, "T": 3}
 
 
+SIDE = "lower"   # the object shows the quantity is at least its value
+
+
 class Refused(Exception):
     pass
 

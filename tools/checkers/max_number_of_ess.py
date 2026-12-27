@@ -19,6 +19,9 @@ MAX_N, MAX_SUPPORTS = 48, 40000
 EXACT = re.compile(r"[+-]?(\d+(\.\d*)?|\.\d+)(/\d+)?")
 
 
+SIDE = "lower"   # the object shows the quantity is at least its value
+
+
 class Refused(Exception):
     pass
 

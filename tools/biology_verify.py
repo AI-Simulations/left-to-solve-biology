@@ -81,10 +81,39 @@ def verify(folder, problem):
         derived = {"interval": [str(value), str(value)]}
         if cell is not None:
             derived["cell"] = cell
-        code, msg = biology_claim.against_target(derived, problem)
+        code, msg = biology_claim.against_target(derived, one_side(problem, mod.SIDE))
         return code, f"checker ({pid}): the object gives {value}{' for ' + cell if cell else ''}; {msg}"
     except (Refused, biology_claim.Refused) as e:
         return 1, f"refused: {e}"
+
+
+def one_side(problem, side):
+    """A copy of the problem whose target keeps only the beat on the side the object can bound: an object that shows
+    the quantity is >= v (SIDE "lower": a code, a fold, a set of ESSs) says nothing about an upper bound, and the
+    reverse for SIDE "upper" (a counterexample of size n bounds a minimum from above). "inside" is dropped too. A
+    target (or cell) left with no beat is removed, so the result goes to a maintainer."""
+    if side not in ("lower", "upper"):
+        raise Refused(f"the checker declares SIDE {side!r}, not lower or upper")
+    def cut(t):
+        b = {k: v for k, v in (t.get("beat") or {}).items() if k == side}
+        if not b:
+            return None
+        return {k: v for k, v in dict(t, beat=b).items() if k != "inside"}
+    t = problem.get("target")
+    if not isinstance(t, dict):
+        return problem
+    if "cells" in t:
+        cells = {c: cut(v) for c, v in t["cells"].items() if isinstance(v, dict)}
+        cells = {c: v for c, v in cells.items() if v is not None}
+        new = dict(t, cells=cells) if cells else None
+    else:
+        new = cut(t)
+    out = dict(problem)
+    if new is None:
+        out.pop("target", None)
+    else:
+        out["target"] = new
+    return out
 
 
 def main(argv):

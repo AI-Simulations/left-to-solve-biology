@@ -16,6 +16,9 @@ OBJECT = '{"L": nested pairs of leaf labels 0..n-1, "R": the same}'
 MAX_N = 32
 
 
+SIDE = "lower"   # the object shows the quantity is at least its value
+
+
 class Refused(Exception):
     pass
 

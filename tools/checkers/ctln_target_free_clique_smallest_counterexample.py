@@ -21,6 +21,9 @@ MAX_N = 16
 RAT = re.compile(r"-?[0-9]{1,40}(/[0-9]{1,40})?")
 
 
+SIDE = "upper"   # a counterexample with n neurons bounds the minimum from above
+
+
 class Refused(Exception):
     pass
 
