@@ -39,7 +39,7 @@ def entry(v):
         return Fraction(v.strip())
     if isinstance(v, str) and EXACT.fullmatch(v.strip()):
         raise Beyond(f"matrix entry of {len(v)} characters: this checker takes at most 60 (not decided here)")
-    raise Refused(f"matrix entry {str(v)[:40]!r} is not an integer or an exact rational string")
+    raise Refused(f"a matrix entry (a {type(v).__name__}) is not an integer or an exact rational string")
 
 
 def indices(s, n):
@@ -49,7 +49,7 @@ def indices(s, n):
         return [i for i in range(n) if s >> i & 1]
     if isinstance(s, list) and s and all(isinstance(i, int) and not isinstance(i, bool) and 0 <= i < n for i in s) and len(set(s)) == len(s):
         return sorted(s)
-    raise Refused(f"support {str(s)[:40]} is neither a list of distinct indices 0..{n - 1} nor a bit mask")
+    raise Refused(f"a support (a {type(s).__name__}) is neither a list of distinct indices 0..{n - 1} nor a bit mask")
 
 
 def solve(M, b):

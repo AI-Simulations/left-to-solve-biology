@@ -182,24 +182,22 @@ jobs:
             # Only "automatic" merges every reproducible computation; "checked" merges those a trusted
             # checker re-derived. "human", and any other value (a typo such as "Human" or "checkd"), leaves the computation
             # for a maintainer: a mistyped switch fails closed.
-            if [ "${CERTIFIED_REVIEW:-}" = checked ] && ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open("verdict/verdict.json"))["checked"] is True else 1)' 2>/dev/null; then
-              echo "only results re-derived by a trusted checker merge here (BIOLOGY_CERTIFIED_REVIEW=checked): left for a maintainer"
-              echo "reproducible, but no trusted checker re-derived it; a maintainer merges it after reading run.py" > decision.txt; exit 0
-            fi
-            if [ "${CERTIFIED_REVIEW:-}" = checked ]; then
-              # Re-derived here, by main's verifier and main's checker, from the head's claim.json and object.json (read as
-              # data through the API, never run): the check's artifact is not trusted for the value. 9 minutes at most.
-              mkdir rederive
+            # The checked path: re-derived here, by main's verifier and main's checker, from the head's claim.json and
+            # object.json (read as data through the API, never run): the check's artifact is not trusted for the value
+            # (9 minutes at most). 0 and checked.json written: it would merge; 1 and why.txt: why not.
+            rederive() {
+              rm -rf rederive why.txt checked.json; mkdir rederive
               for F in claim.json object.json; do
                 gh api -H "Accept: application/vnd.github.raw+json" "repos/$REPO/contents/$WHAT/$F?ref=$SHA" > "rederive/$F" \
-                  || { echo "could not read $WHAT/$F at $SHA: left for a maintainer"; echo "not re-derived here: $F could not be read" > decision.txt; exit 0; }
+                  || { echo "not re-derived here: $F could not be read" > why.txt; return 1; }
               done
               VRC=0; timeout -k 10 540 python3 -I tools/biology_verify.py rederive "problems/$ID.json" --out rederived.json > rederive.txt 2>&1 || VRC=$?
-              cat rederive.txt
-              [ "$VRC" = 0 ] || { echo "main's checker did not verify this head (exit $VRC): left for a maintainer"; echo "not re-derived by main's checker: $(head -c 90 rederive.txt)" > decision.txt; exit 0; }
+              # (the checker's message quotes the contribution's own input: never read as a workflow command)
+              T=$(openssl rand -hex 16); echo "::stop-commands::$T"; cat rederive.txt; echo "::$T::"
+              [ "$VRC" = 0 ] || { echo "not re-derived by main's checker (exit $VRC): $(head -c 70 rederive.txt | tr -d '\n')" > why.txt; return 1; }
               # the re-derived value must still beat what main holds for its cell (again when the writer merges: the ticket
               # carries it). main's tree is this checkout's HEAD; evidence/ is read from git, not from the sparse checkout.
-              python3 -I - "$ID" > checked.json <<'PY' || { echo "not merged automatically: $(cat why.txt 2>/dev/null)"; cp why.txt decision.txt; exit 0; }
+              python3 -I - "$ID" > checked.json <<'PY' || return 1
           import json, sys
           sys.path.insert(0, "tools")
           import biology_verify
@@ -223,6 +221,23 @@ jobs:
           # (the ticket carries the four sha256: the writer compares them with main again just before it merges)
           print(json.dumps(c))
           PY
+            }
+            CHECKED_VERDICT=$(python3 -I -c 'import json,sys; print("yes" if json.load(open("verdict/verdict.json"))["checked"] is True else "no")' 2>/dev/null || echo no)
+            if [ "${CERTIFIED_REVIEW:-}" = checked ]; then
+              if [ "$CHECKED_VERDICT" != yes ]; then
+                echo "only results re-derived by a trusted checker merge here (BIOLOGY_CERTIFIED_REVIEW=checked): left for a maintainer"
+                echo "reproducible, but no trusted checker re-derived it; a maintainer merges it after reading run.py" > decision.txt; exit 0
+              fi
+              rederive || { T=$(openssl rand -hex 16); echo "::stop-commands::$T"; echo "not merged automatically: $(cat why.txt 2>/dev/null)"; echo "::$T::"; cp why.txt decision.txt; exit 0; }
+            elif [ "${CERTIFIED_REVIEW:-}" != automatic ] && [ "$CHECKED_VERDICT" = yes ]; then
+              # dry run under "human" (and unset, empty or unknown): the checked path runs in full and only says what it would
+              # do, so "checked" can be tried on real contributions before it is switched on. Nothing here merges.
+              if rederive; then
+                echo "dry run (BIOLOGY_CERTIFIED_REVIEW is not \"checked\"): would merge with checked = $(cat checked.json)"
+              else
+                T=$(openssl rand -hex 16); echo "::stop-commands::$T"; echo "dry run (BIOLOGY_CERTIFIED_REVIEW is not \"checked\"): would not merge: $(cat why.txt 2>/dev/null)"; echo "::$T::"
+              fi
+              rm -f checked.json
             fi
             if [ "${CERTIFIED_REVIEW:-}" != automatic ] && [ "${CERTIFIED_REVIEW:-}" != checked ]; then
               if [ -n "${CERTIFIED_REVIEW:-}" ] && [ "$CERTIFIED_REVIEW" != human ]; then

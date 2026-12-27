@@ -114,7 +114,7 @@ def derive(o):
     edge = set()
     for e in E:
         if not (isinstance(e, list) and len(e) == 2 and all(isinstance(v, int) and not isinstance(v, bool) and 0 <= v < n for v in e)):
-            raise Refused(f"every edge is [j, i] with vertices 0..{n - 1}: {str(e)[:40]} is not")
+            raise Refused(f"every edge is [j, i] with vertices 0..{n - 1}: one edge (a {type(e).__name__}) is not")
         if e[0] == e[1] or tuple(e) in edge:
             raise Refused(f"loop or repeated edge {e}")
         edge.add(tuple(e))

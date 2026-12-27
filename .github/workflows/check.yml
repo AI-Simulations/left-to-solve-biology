@@ -330,7 +330,7 @@ jobs:
               # (10 minutes at most: running out of time decides nothing, so it is 3; only exit 1 is a wrong object or claim)
               VRC=0; timeout -k 10 600 python3 -I base/tools/biology_verify.py "pr/$D" "base/problems/$ID.json" --out verified.json > verify.txt 2>&1 || VRC=$?
               [ "$VRC" != 124 ] && [ "$VRC" != 137 ] || echo "needs review: the trusted checker did not finish within 600 s; a maintainer decides" >> verify.txt
-              cat verify.txt; cat verify.txt >> run.txt
+              T=$(openssl rand -hex 16); echo "::stop-commands::$T"; cat verify.txt; echo "::$T::"; cat verify.txt >> run.txt
               case $VRC in 0) CHECKED=true;; 1) VERDICT=not_reproduced;; *) ;; esac
             fi
           else
