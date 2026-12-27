@@ -81,6 +81,41 @@ ok(rc == 3 and "needs review" in out, "EXAMPLE dna-codes: a cell without a targe
 rc, out = verify({"interval": ["2", "2"]}, CODE, problem("bd-reducers-of-fixation-exist"))
 ok(rc == 3 and "no trusted checker" in out, "a problem without a checker: exit 3, nothing re-derived")
 
+# --- max-number-of-ess: EXAMPLE matrices (Motzkin-Straus with 1/2 on the diagonal: one ESS per maximal clique)
+ESS = problem("max-number-of-ess")
+def mm(k):
+    n = 3 * k
+    A = [["1/2" if i == j else (0 if i // 3 == j // 3 else 1) for j in range(n)] for i in range(n)]
+    import itertools
+    sup = [sum(1 << (3 * t + c[t]) for t in range(k)) for c in itertools.product(range(3), repeat=k)]
+    return {"n": n, "A": A, "supports": sup}
+rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, mm(2), dict(ESS, target={"cells": {"U(6)": {"beat": {"lower": "8"}}}}))
+ok(rc == 0 and "the object gives 9 for U(6)" in out, "EXAMPLE ESS: 9 certified ESSs on 6 strategies (bit masks)")
+rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, mm(2), ESS)
+ok(rc == 1 and "target not established" in out, "EXAMPLE ESS: 9 does not beat the U(6) record 9")
+o = mm(2); o["supports"] = [[0, 3], [0, 4]]
+rc, out = verify({"interval": ["2", "2"], "cell": "U(6)"}, o, dict(ESS, target={"cells": {"U(6)": {"beat": {"lower": "1"}}}}))
+ok(rc == 0, "EXAMPLE ESS: supports as index lists")
+o = mm(2); o["supports"] = [[0, 1]]   # same triangle: A_II = [[1/2, 0], [0, 1/2]], strategy 3 earns more
+rc, out = verify({"interval": ["1", "1"], "cell": "U(6)"}, o, ESS)
+ok(rc == 1 and "support [0, 1]" in out, "EXAMPLE ESS: a support that is no ESS is refused")
+o = mm(2); o["supports"] = [[0]]
+rc, out = verify({"interval": ["1", "1"], "cell": "U(6)"}, o, ESS)
+ok(rc == 1 and "strict complementarity" in out, "EXAMPLE ESS: a pure strategy beaten by another")
+o = mm(2); o["supports"] = [9, 9]
+rc, out = verify({"interval": ["2", "2"], "cell": "U(6)"}, o, ESS)
+ok(rc == 1 and "listed twice" in out, "EXAMPLE ESS: a support listed twice")
+o = mm(2); o["A"][0][3] = 2
+rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, o, ESS)
+ok(rc == 1 and "not symmetric" in out, "EXAMPLE ESS: a non-symmetric matrix")
+o = mm(2); o["A"][0][0] = 0.5
+rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, o, ESS)
+ok(rc == 1 and "not an integer or an exact rational" in out, "EXAMPLE ESS: a float entry is refused")
+ok(biology_check.check(ESS, "max-number-of-ess.json") == [], "max-number-of-ess: its per-cell target is valid")
+ok(pc.against_target({"interval": ["22579", "22579"], "cell": "U(25)"}, ESS)[0] == 0
+   and pc.against_target({"interval": ["22578", "22578"], "cell": "U(25)"}, ESS)[0] == 1, "ESS: U(25) beats the growth bound from 22579 on (22579^24 > 15120^25)")
+ok(22579 ** 24 > 15120 ** 25 >= 22578 ** 24, "ESS: the U(25) threshold is exact")
+
 # --- the cell key in biology_claim.py (what biology_run.sh checks for every certified problem)
 ok(pc.against_target({"interval": ["153", "153"], "cell": "GC(10,6,5)"}, DNA)[0] == 0, "EXAMPLE dna-codes: 153 in GC(10,6,5) establishes the target")
 ok(pc.against_target({"interval": ["152", "152"], "cell": "GC(10,6,5)"}, DNA)[0] == 1, "EXAMPLE dna-codes: 152 in GC(10,6,5) does not")
