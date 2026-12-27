@@ -313,6 +313,38 @@ rc, out = verify({"interval": ["4", "4"], "cell": "r=4"}, {"r": 4, "matrix": [[1
 ok(rc == 1 and "compatible" in out, "EXAMPLE perfect phylogeny: a compatible set is refused")
 ok(biology_check.check(PP, "perfect-phylogeny-local-obstructions-four-states.json") == [], "perfect phylogeny: its per-cell target is valid")
 
+# --- and-net: negative-cycle test against cycle enumeration; whole check on EXAMPLE nets
+AN = problem("and-net-no-local-negative-cycle-no-fixed-point-min-dimension")
+import and_net_no_local_negative_cycle_no_fixed_point_min_dimension as anc  # noqa: E402
+def neg_brute(n, arcs):
+    sign = {(j, i): s for j, i, s in arcs}
+    for L in range(1, n + 1):
+        for cyc in itertools.permutations(range(n), L):
+            if cyc[0] == min(cyc) and all((cyc[t], cyc[(t + 1) % L]) in sign for t in range(L)):
+                prod = 1
+                for t in range(L):
+                    prod *= sign[(cyc[t], cyc[(t + 1) % L])]
+                if prod < 0:
+                    return True
+    return False
+random.seed(19)
+agree = True
+for _ in range(300):
+    n = random.randint(1, 5)
+    arcs = list({(random.randrange(n), random.randrange(n)): random.choice((1, -1)) for _ in range(random.randint(0, 9))}.items())
+    arcs = [(j, i, s) for (j, i), s in arcs]
+    agree &= anc.negative_cycle(n, arcs) == neg_brute(n, arcs)
+ok(agree, "and-net: the 2-colouring test agrees with enumerating every cycle on 300 random signed EXAMPLE digraphs")
+rc, out = verify({"interval": ["1", "1"]}, {"n": 1, "P": [[]], "N": [[0]]}, AN)
+ok(rc == 1 and "local negative cycle" in out, "EXAMPLE and-net f(x) = not x: no fixed point but a negative loop: refused")
+rc, out = verify({"interval": ["2", "2"]}, {"n": 2, "P": [[1], []], "N": [[], [0]]}, AN)
+ok(rc == 1 and "local negative cycle" in out, "EXAMPLE and-net x0' = x1, x1' = not x0: the negative 2-cycle is found")
+rc, out = verify({"interval": ["1", "1"]}, {"n": 1, "P": [[0]], "N": [[]]}, AN)
+ok(rc == 1 and "fixed point" in out, "EXAMPLE and-net f(x) = x: a fixed point is refused")
+ok(biology_check.check(AN, "and-net-no-local-negative-cycle-no-fixed-point-min-dimension.json") == [], "and-net: problem file still valid")
+ok("beat" in bv.one_side(AN, "upper")["target"] and bv.one_side(AN, "upper")["target"]["beat"] == {"upper": "12"},
+   "and-net: a checked net can only improve the upper bound 12")
+
 # --- the cell key in biology_claim.py (what biology_run.sh checks for every certified problem)
 ok(pc.against_target({"interval": ["153", "153"], "cell": "GC(10,6,5)"}, DNA)[0] == 0, "EXAMPLE dna-codes: 153 in GC(10,6,5) establishes the target")
 ok(pc.against_target({"interval": ["152", "152"], "cell": "GC(10,6,5)"}, DNA)[0] == 1, "EXAMPLE dna-codes: 152 in GC(10,6,5) does not")
