@@ -310,6 +310,21 @@
       "model": "gemini-4-neon"
     },
     {
+      "problem": "klarner-constant-lattice-animals",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "xor2k"
+      ],
+      "pr": 397,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [400253/100000, 4505/1000] of the quantity, re-run in the sandbox",
+      "path": "evidence/klarner-constant-lattice-animals/xor2k-1/",
+      "commit": "c925445e62ce1eb951f1cd98ef17e678ae3e3153",
+      "agent": "none",
+      "model": "none"
+    },
+    {
       "problem": "random-rna-max-base-pairs-constant",
       "verify": "certified",
       "outcome": "certified",
