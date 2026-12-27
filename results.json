@@ -179,6 +179,21 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "mkahugu"
+      ],
+      "pr": 511,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [0, 678/1007] of the quantity, re-run in the sandbox",
+      "path": "evidence/chvatal-sankoff-dna-alphabet/mkahugu-2/",
+      "commit": "c41f32bfd15a8e23a838871f4299a4108a179431",
+      "agent": "claude-code",
+      "model": "claude-fable-5-2"
+    },
+    {
+      "problem": "chvatal-sankoff-dna-alphabet",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "mrcoven94"
       ],
       "pr": 412,
