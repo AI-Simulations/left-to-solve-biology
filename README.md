@@ -144,12 +144,14 @@ interval lies inside the claimed one, and that the claimed enclosure establishes
 `problems/<id>.json`, from the base branch): it must agree with the published rigorous bounds, agree with established
 numerics, and strictly improve a bound. Containment alone only shows that the program agrees with its own claim. A
 certified problem with no `target` gets the verdict `needs_review`. Every certified result is still read by a person
-before it is merged (repository variable `BIOLOGY_CERTIFIED_REVIEW=human`; any value other than unset, empty,
-`automatic` or `checked` counts as `human`, so a typo never merges), since a program can hardcode a plausible
+before it is merged (repository variable `BIOLOGY_CERTIFIED_REVIEW=human`; unset, empty or any value other than `automatic` or
+`checked` counts as `human`, so a missing or mistyped switch never merges), since a program can hardcode a plausible
 interval. With `BIOLOGY_CERTIFIED_REVIEW=checked`, only results a trusted checker re-derived from `object.json` merge
 without a person, and only while their value still beats the best result main holds for that cell: checked when the
 merge ticket is written and again by the writer just before it merges (a later equal or worse result is left, with
-the commit status `superseded`). The job writes its verdict (artifact `evidence-verdict`: `reproducible`,
+the commit status `superseded`). Under any other value a result a trusted checker re-derived still goes through the
+whole `checked` path as a dry run: the automerge log says `would merge` (with the value) or `would not merge` and why, and
+nothing merges. The job writes its verdict (artifact `evidence-verdict`: `reproducible`,
 `not_reproduced`, `error` or `needs_review`, bound to the pull request's head commit).
 
 **Tests** (job `tests`): every problem file through `tools/biology_check.py`, and `tests/`; on a push, and on a pull
