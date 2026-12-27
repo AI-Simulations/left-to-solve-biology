@@ -263,6 +263,27 @@ ok("target" not in bv.one_side(dict(CT, target={"beat": {"lower": "5"}}), "upper
 rc, out = verify({"interval": ["6", "6"]}, GEN, dict(CT, target={"beat": {"lower": "5"}}))
 ok(rc == 3, "ctln: a target with only the other side goes to a maintainer (exit 3)")
 
+# --- minimizer density: exact counting, checked against the brute-force optimum for (w,k) = (2,1)
+MZ = problem("minimizer-density-lower-bound-dna")
+import minimizer_density_lower_bound_dna as mzc  # noqa: E402
+OPT21 = "0111001100010000"   # EXAMPLE: found by trying all 2^16 tables; g_4(2,1) = (4*1 + 20*2)/64 = 11/16
+ok(mzc.derive({"w": 2, "k": 1, "f": OPT21}) == ("(2,1)", Fr(11, 16)), "minimizer: an optimal (2,1) table has density g_4(2,1) = 11/16")
+def mz_ok(f):
+    try:
+        mzc.derive({"w": 2, "k": 1, "f": f}); return True
+    except mzc.Refused:
+        return False
+ok(all(mzc.derive({"w": 2, "k": 1, "f": f})[1] >= Fr(11, 16) for f in (format(b, "016b")[::-1] for b in range(1 << 16)) if mz_ok(f)),
+   "minimizer: no forward (2,1) table beats the Kille et al. bound 11/16 (all 2^16 tables)")
+rc, out = verify({"interval": ["1/2", "1"], "cell": "(3,1)"}, {"w": 3, "k": 1, "f": "2" + "0" * 63}, MZ)
+ok(rc == 1 and "not forward" in out, "EXAMPLE minimizer: a table that breaks f(u) <= f(v) + 1 is refused")
+stub = dict(MZ, target={"cells": {"(2,1)": {"inside": ["43/64", "45/64"]}}})
+rc, out = verify({"interval": ["11/16", "11/16"], "cell": "(2,1)"}, {"w": 2, "k": 1, "f": OPT21}, stub)
+ok(rc == 0, "EXAMPLE minimizer: the optimal (2,1) table verifies against a stub cell")
+rc, out = verify({"interval": ["11/16", "11/16"], "cell": "(3,4)"}, {"w": 2, "k": 1, "f": OPT21}, stub)
+ok(rc == 1, "EXAMPLE minimizer: a claim for another cell is refused")
+ok(biology_check.check(MZ, "minimizer-density-lower-bound-dna.json") == [], "minimizer: its per-cell target is valid")
+
 # --- the cell key in biology_claim.py (what biology_run.sh checks for every certified problem)
 ok(pc.against_target({"interval": ["153", "153"], "cell": "GC(10,6,5)"}, DNA)[0] == 0, "EXAMPLE dna-codes: 153 in GC(10,6,5) establishes the target")
 ok(pc.against_target({"interval": ["152", "152"], "cell": "GC(10,6,5)"}, DNA)[0] == 1, "EXAMPLE dna-codes: 152 in GC(10,6,5) does not")

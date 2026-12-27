@@ -92,8 +92,10 @@ def one_side(problem, side):
     the quantity is >= v (SIDE "lower": a code, a fold, a set of ESSs) says nothing about an upper bound, and the
     reverse for SIDE "upper" (a counterexample of size n bounds a minimum from above). "inside" is dropped too. A
     target (or cell) left with no beat is removed, so the result goes to a maintainer."""
+    if side == "exact":             # the object's value is the quantity itself (e.g. a scheme's exact density)
+        return problem
     if side not in ("lower", "upper"):
-        raise Refused(f"the checker declares SIDE {side!r}, not lower or upper")
+        raise Refused(f"the checker declares SIDE {side!r}, not lower, upper or exact")
     def cut(t):
         b = {k: v for k, v in (t.get("beat") or {}).items() if k == side}
         if not b:
