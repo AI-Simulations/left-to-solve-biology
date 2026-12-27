@@ -162,6 +162,72 @@ ok(biology_check.check(TG, "tanglegram-maximum-crossing-number.json") == [], "ta
 ok(pc.against_target({"interval": ["45", "45"], "cell": "n=16"}, TG)[0] == 0 and pc.against_target({"interval": ["57", "57"], "cell": "n=16"}, TG)[0] == 1,
    "EXAMPLE tanglegram n=16: 45 beats 44; 57 contradicts the upper bound 56")
 
+# --- dna-edit-distance-codes-short: EXAMPLE codes
+DE = problem("dna-edit-distance-codes-short")
+import dna_edit_distance_codes_short as dec  # noqa: E402
+def lev_full(a, b):
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[-1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+random.seed(11)
+agree = True
+for _ in range(400):
+    a = "".join(random.choice("ACGT") for _ in range(6)); b = "".join(random.choice("ACGT") for _ in range(6)); cap = random.randint(1, 6)
+    agree &= min(cap, dec.lev(a, b, cap)) == min(cap, lev_full(a, b))
+ok(agree, "dna-edit: the early-stopping distance agrees with the full one on 400 random EXAMPLE pairs")
+W = ["AAAAAA", "CCCCCC", "GGGGGG", "TTTTTT"]   # EXAMPLE: pairwise edit distance 6
+stub = dict(DE, target={"cells": {"E(6,4)": {"beat": {"lower": "3"}}}})
+rc, out = verify({"interval": ["4", "4"], "cell": "E(6,4)"}, {"n": 6, "d": 4, "words": W}, stub)
+ok(rc == 0, "EXAMPLE dna-edit code of 4 words, n=6, d=4: verified")
+rc, out = verify({"interval": ["5", "5"], "cell": "E(6,4)"}, {"n": 6, "d": 4, "words": W + ["AAAAAC"]}, stub)
+ok(rc == 1 and "edit distance 1 < 4" in out, "EXAMPLE dna-edit: two words too close are refused")
+rc, out = verify({"interval": ["4", "4"], "cell": "E(6,4)"}, {"n": 6, "d": 4, "words": W[:3] + ["ACGTAN"]}, stub)
+ok(rc == 1 and "over A, C, G, T" in out, "EXAMPLE dna-edit: a letter outside ACGT is refused")
+ok(biology_check.check(DE, "dna-edit-distance-codes-short.json") == [], "dna-edit: its per-cell target is valid")
+
+# --- hp-2d-square-benchmark-100mers: EXAMPLE folds; contacts checked against a count over all pairs
+HP = problem("hp-2d-square-benchmark-100mers")
+import hp_2d_square_benchmark_100mers as hpc  # noqa: E402
+def contacts_all(seq, moves):
+    pos = [(0, 0)]
+    for m in moves:
+        dx, dy = hpc.STEP[m]; pos.append((pos[-1][0] + dx, pos[-1][1] + dy))
+    return sum(seq[i] == seq[j] == "H" and abs(pos[i][0] - pos[j][0]) + abs(pos[i][1] - pos[j][1]) == 1
+               for i in range(len(pos)) for j in range(i + 2, len(pos)))
+def rsaw(n):
+    while True:
+        pos, ms = {(0, 0)}, ""
+        x = y = 0
+        for _ in range(n - 1):
+            opts = [m for m, (dx, dy) in hpc.STEP.items() if (x + dx, y + dy) not in pos]
+            if not opts:
+                break
+            m = random.choice(opts); dx, dy = hpc.STEP[m]; x, y = x + dx, y + dy; pos.add((x, y)); ms += m
+        if len(ms) == n - 1:
+            return ms
+random.seed(13)
+agree, tested = True, 0
+for name in ("S85", "S100a", "S100b"):
+    for _ in range(30):
+        ms = rsaw(len(hpc.SEQ[name]))
+        agree &= hpc.derive({"sequence": name, "moves": ms}) == (name, contacts_all(hpc.SEQ[name], ms)); tested += 1
+ok(agree, f"hp: the checker's contact count agrees with a count over all pairs on {tested} random EXAMPLE folds")
+ms = rsaw(85); c = contacts_all(hpc.SEQ["S85"], ms)
+stub = dict(HP, target={"cells": {"S85": {"beat": {"lower": str(c - 1)}}}})
+rc, out = verify({"interval": [str(c), str(c)], "cell": "S85"}, {"sequence": "S85", "moves": ms}, stub)
+ok(rc == 0, "EXAMPLE hp fold of S85: verified against a stub record")
+rc, out = verify({"interval": [str(c), str(c)], "cell": "S100a"}, {"sequence": "S85", "moves": ms}, stub)
+ok(rc == 1, "EXAMPLE hp: a claim whose cell is not the folded sequence is refused")
+rc, out = verify({"interval": ["0", "0"], "cell": "S85"}, {"sequence": "S85", "moves": "RL" + "R" * 82}, stub)
+ok(rc == 1 and "not self-avoiding" in out, "EXAMPLE hp: a walk that revisits a site is refused")
+ok(biology_check.check(HP, "hp-2d-square-benchmark-100mers.json") == [], "hp: its per-cell target is valid")
+ok(pc.against_target({"interval": ["49", "49"], "cell": "S100a"}, HP)[0] == 0 and pc.against_target({"interval": ["48", "48"], "cell": "S100a"}, HP)[0] != 0,
+   "EXAMPLE hp S100a: 49 contacts beats 48; 48 does not")
+
 # --- the cell key in biology_claim.py (what biology_run.sh checks for every certified problem)
 ok(pc.against_target({"interval": ["153", "153"], "cell": "GC(10,6,5)"}, DNA)[0] == 0, "EXAMPLE dna-codes: 153 in GC(10,6,5) establishes the target")
 ok(pc.against_target({"interval": ["152", "152"], "cell": "GC(10,6,5)"}, DNA)[0] == 1, "EXAMPLE dna-codes: 152 in GC(10,6,5) does not")
