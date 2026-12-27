@@ -46,6 +46,8 @@ a = sys.argv[1:]
 fx = os.environ["FIXTURES"]
 if a[:1] == ["api"] and any(x.endswith("/files") for x in a):
     print(open(os.path.join(fx, "files.tsv")).read(), end="")
+elif a[:1] == ["api"] and any("/issues/12/events" in x for x in a):
+    print(open(os.path.join(fx, "moved.txt")).read(), end="")
 elif a[:1] == ["api"] and "/pulls/" in a[1]:
     print(open(os.path.join(fx, "pr.json")).read())
 elif a[:2] == ["run", "download"]:
@@ -60,7 +62,9 @@ script = step_script("Validate a proof or a reproducible certified computation")
 ok('CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}' in open(WF, encoding="utf-8").read(), "the switch is a repository variable")
 BASE = "import json, sys; sys.path.insert(0, sys.argv[1] + '/tools'); import biology_verify as b; print(json.dumps(b.base_files(sys.argv[1], sys.argv[2])))"
 CASES = [(m, False) for m in ("", "human", "automatic", "Human", "humans", "automatc", " ")] + [("checked", False), ("checked", True), ("checked", "stale")]
-for mode, rederived in CASES:
+# ("moved": the switch unset, on a pull request that once asked for another base branch)
+for mode, rederived in CASES + [("moved", False)]:
+    moved, mode = mode == "moved", "" if mode == "moved" else mode
     with tempfile.TemporaryDirectory() as tmp:
         work, fx, bin_ = (os.path.join(tmp, x) for x in ("work", "fx", "bin"))
         for d in (work, fx, bin_):
@@ -73,6 +77,7 @@ for mode, rederived in CASES:
         json.dump({"state": "open", "draft": False, "head": {"sha": SHA}, "base": {"ref": "main", "repo": {"default_branch": "main"}},
                    "changed_files": 3, "user": {"login": "alice"}, "title": f"Biology result: {CID}", "body": "EXAMPLE"},
                   open(os.path.join(fx, "pr.json"), "w"))
+        open(os.path.join(fx, "moved.txt"), "w").write("40912777372\n" if moved else "")
         names = ("run.py", "claim.json", "README.md") + (("object.json",) if mode == "checked" else ())
         open(os.path.join(fx, "files.tsv"), "w").write("".join(f"added\t{D}/{f}\t\n" for f in names))
         verdict = {"head_sha": SHA, "problem": CID, "contract": "certified", "dir": D, "author": "alice", "verdict": "reproducible", "checked": bool(rederived)}
@@ -106,7 +111,10 @@ for mode, rederived in CASES:
                 ok(not os.path.exists(ticket) and "trusted checker" in open(os.path.join(work, "decision.txt")).read(),
                    "checked: a result no checker re-derived is left for a maintainer")
             continue
-        if mode not in ("", "automatic"):   # "human", and any unknown value (a typo) fails closed
+        if moved:
+            ok(not os.path.exists(ticket) and "ticket=1" not in open(out).read(), "a pull request whose base branch changed: no merge ticket")
+            ok("base branch" in open(os.path.join(work, "decision.txt")).read(), "a pull request whose base branch changed: the commit status says so")
+        elif mode not in ("", "automatic"):   # "human", and any unknown value (a typo) fails closed
             ok(not os.path.exists(ticket) and "ticket=1" not in open(out).read(), f"switch {mode!r}: no merge ticket for a certified computation")
             ok("maintainer" in open(os.path.join(work, "decision.txt")).read(), f"switch {mode!r}: the commit status says a maintainer merges it")
             if mode != "human":
