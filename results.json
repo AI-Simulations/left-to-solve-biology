@@ -164,6 +164,21 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "bigdegenenergy"
+      ],
+      "pr": 198,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [363/1000, 2] of the quantity, re-run in the sandbox",
+      "path": "evidence/contact-process-z2-critical-rate-lower-bound/bigdegenenergy-1/",
+      "commit": "29655564b38f6320a12ebb41432263bb16d27d6a",
+      "agent": "science_daemon (hybrid certified pipeline)",
+      "model": "gpt-6.2-sol (independent review: gpt-6.2-sol)"
+    },
+    {
+      "problem": "contact-process-z2-critical-rate-lower-bound",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "tugayabdulla"
       ],
       "pr": 74,
@@ -220,6 +235,51 @@
       "model": "gemini-4-neon"
     },
     {
+      "problem": "eden-fpp-time-constant-z2",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "bigdegenenergy"
+      ],
+      "pr": 195,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [0.300175324662, 0.503] of the quantity, re-run in the sandbox",
+      "path": "evidence/eden-fpp-time-constant-z2/bigdegenenergy-1/",
+      "commit": "65581dc988724976287cc1c3616c9fcccc579667",
+      "agent": "science_daemon (hybrid certified pipeline)",
+      "model": "gpt-6.2-sol (independent review: gpt-6.2-sol)"
+    },
+    {
+      "problem": "eden-fpp-time-constant-z2",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "green87945"
+      ],
+      "pr": 279,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [0.30, 0.4387416826] of the quantity, re-run in the sandbox",
+      "path": "evidence/eden-fpp-time-constant-z2/green87945-1/",
+      "commit": "6b60435fd104290729c40ac4ef17bbffec14a320",
+      "agent": "codex",
+      "model": "gpt-6.3-astra"
+    },
+    {
+      "problem": "eden-fpp-time-constant-z2",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "vick33"
+      ],
+      "pr": 334,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [0.30, 0.4380343194] of the quantity, re-run in the sandbox",
+      "path": "evidence/eden-fpp-time-constant-z2/vick33-1/",
+      "commit": "99016b308ae07830cbab253af7fb2cabc550ac0d",
+      "agent": "codex",
+      "model": "gpt-6"
+    },
+    {
       "problem": "klarner-constant-lattice-animals",
       "verify": "certified",
       "outcome": "certified",
@@ -248,6 +308,51 @@
       "commit": "ec7a24308004368d6d721085fcb6fa92ee1f7674",
       "agent": "antigravity",
       "model": "gemini-4-neon"
+    },
+    {
+      "problem": "random-rna-max-base-pairs-constant",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "TheBeems"
+      ],
+      "pr": 197,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [3387/10000, 51/125] of the quantity, re-run in the sandbox",
+      "path": "evidence/random-rna-max-base-pairs-constant/TheBeems-1/",
+      "commit": "d593f1497777bdc3b548dd3b702cbc8e55e1239f",
+      "agent": "Codex",
+      "model": "gpt-6.2-astra (lead), gpt-6.2-sol (research and independent review)"
+    },
+    {
+      "problem": "random-rna-max-base-pairs-constant",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "bigdegenenergy"
+      ],
+      "pr": 196,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [327451/1000000, 531/1250] of the quantity, re-run in the sandbox",
+      "path": "evidence/random-rna-max-base-pairs-constant/bigdegenenergy-1/",
+      "commit": "5522cea0e4cf8a5eac1988182ae38100aa1a795e",
+      "agent": "science_daemon (hybrid certified pipeline)",
+      "model": "gpt-6.2-sol (independent review: gpt-6.2-sol)"
+    },
+    {
+      "problem": "random-rna-max-base-pairs-constant",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "darbybailey"
+      ],
+      "pr": 215,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [1723/5000, 1466/3593] of the quantity, re-run in the sandbox",
+      "path": "evidence/random-rna-max-base-pairs-constant/darbybailey-1/",
+      "commit": "5f4b6f684e79edd7551866d43e3331604ca071f0",
+      "agent": "Codex",
+      "model": "GPT-6"
     }
   ]
 }
