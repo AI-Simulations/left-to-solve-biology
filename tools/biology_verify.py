@@ -11,8 +11,11 @@ not used here.
 
 Exit status 0 when verified (check.yml then records "checked": true), 1 when the object or the claim is wrong (the object
 fails its checks, or gives a value outside the claim or another cell), 3 when nothing is checked here and a maintainer
-decides: no checker for the problem, no object.json, a cell with no listed record, a claim without its cell, or a claim
-that is not exactly the value the object gives (lo = hi = value). Only exit 0 can merge without a maintainer
+decides: no checker for the problem, no object.json, a cell with no listed record, a claim without its cell, a claim
+that is not exactly the value the object gives (lo = hi = value), a claim on the side the checker cannot bound (an
+upper bound when its object can only show a lower one, or the reverse), an object larger than the checker takes or past
+its search budget (the checker's Beyond), or a value that does not establish the target (equal to the record, say).
+Invited work is never red here for what the checker cannot decide. Only exit 0 can merge without a maintainer
 (BIOLOGY_CERTIFIED_REVIEW=checked), and then only while the value still beats what main holds (beats_main: when the ticket
 is written and again when the writer merges).
 """
@@ -58,6 +61,45 @@ def read_json(path, what):
         raise Refused(f"{what} is not valid JSON ({e})")
 
 
+def target_for(problem, cell):
+    """The target that applies to `cell` (the problem's, or the cell's own), or None."""
+    t = problem.get("target") if isinstance(problem, dict) else None
+    if not isinstance(t, dict):
+        return None
+    if "cells" in t:
+        c = t["cells"].get(cell) if isinstance(t.get("cells"), dict) and cell is not None else None
+        return c if isinstance(c, dict) else None
+    return t
+
+
+def claim_sides(claim_lo, claim_hi, t):
+    """The sides on which the claimed interval beats the target's beat values: a subset of {"lower", "upper"}."""
+    beat = (t or {}).get("beat") or {}
+    out = set()
+    for side, end in (("lower", claim_lo), ("upper", claim_hi)):
+        try:
+            b = biology_claim.exact(beat[side], "target") if side in beat else None
+        except Exception:
+            b = None
+        if b is not None and (end > b if side == "lower" else end < b):
+            out.add(side)
+    return out
+
+
+def base_files(root, pid):
+    """sha256 of the files a checked verdict depends on, in the tree at `root`: the problem, its checker, this verifier and
+    biology_claim.py. automerge.yml accepts a checked verdict only while main still has the same four files."""
+    import hashlib
+    paths = [f"problems/{pid}.json", f"tools/checkers/{pid.replace('-', '_')}.py", "tools/biology_verify.py", "tools/biology_claim.py"]
+    out = {}
+    for p in paths:
+        try:
+            out[p] = hashlib.sha256(open(os.path.join(root, p), "rb").read()).hexdigest()
+        except OSError:
+            out[p] = None
+    return out
+
+
 def verify(folder, problem, out=None):
     """(code, message). Exit codes as in the module docstring. When the object is verified (0) and `out` is given, writes
     {"value", "cell", "side"} there (the evidence job copies it into the verdict, the writer compares it with main)."""
@@ -75,18 +117,38 @@ def verify(folder, problem, out=None):
         opath = os.path.join(folder, "object.json")
         if not os.path.lexists(opath):
             return 3, f"needs review: no object.json, so {pid}'s checker re-derived nothing. {howto}."
-        obj = read_json(opath, f"object.json (the object that {pid}'s checker reads: {mod.OBJECT})")
-        try:
-            cell, value = mod.derive(obj)
-        except mod.Refused as e:
-            raise Refused(f"object.json: {e}")
-        value = Fraction(value)
         clo, chi = biology_claim.interval(claim["interval"], "claimed")
         ccell = biology_claim.cell_of(claim)
+        cells = (problem.get("target") or {}).get("cells")
+        # only a claim of exactly one value ([v, v]) is checked here: any other claim (a bound proved some other way, an
+        # interval) goes to a maintainer before its object is read, so an object.json beside it is never red
+        if clo != chi:
+            return 3, (f'needs review: the claim [{clo}, {chi}] is not one value; to be checked automatically claim exactly '
+                       f'[v, v], the value object.json gives; otherwise a maintainer decides')
+        # a claim the checker cannot establish on its side goes to a maintainer before its object is even read (a cell
+        # without a record, or a claim without a cell, is handled once the object says its cell)
+        t_here = target_for(problem, ccell)
+        if mod.SIDE in ("lower", "upper") and t_here is not None and (t_here.get("beat") or {}):
+            sides = claim_sides(clo, chi, t_here)
+            if mod.SIDE not in sides:
+                other = "an upper" if mod.SIDE == "lower" else "a lower"
+                return 3, (f"needs review: {pid}'s checker can only establish a {mod.SIDE} bound (its object shows the quantity is "
+                           f"{'at least' if mod.SIDE == 'lower' else 'at most'} its value), and this claim does not beat the "
+                           f"{mod.SIDE} record{' (it is ' + other + ' bound or an exact value)' if sides else ''}; a maintainer decides")
+        obj = read_json(opath, f"object.json (the object that {pid}'s checker reads: {mod.OBJECT})")
+        beyond = getattr(mod, "Beyond", None)
+        try:
+            cell, value = mod.derive(obj)
+        except Exception as e:
+            if beyond is not None and isinstance(e, beyond):
+                return 3, f"needs review: {pid}'s checker does not decide this object ({e}); a maintainer decides"
+            if isinstance(e, mod.Refused):
+                raise Refused(f"object.json: {e}")
+            raise
+        value = Fraction(value)
         at = f"{value}{' for ' + cell if cell else ''}"
         if not (clo <= value <= chi):
             raise Refused(f"the object gives {at}, outside the claimed [{clo}, {chi}]")
-        cells = (problem.get("target") or {}).get("cells")
         if cell is not None and ccell is not None and ccell != cell:
             raise Refused(f'the object is for cell {cell}, the claim says "{ccell}": write "cell": "{cell}"')
         if cell is not None and isinstance(cells, dict) and cell not in cells:
@@ -101,28 +163,39 @@ def verify(folder, problem, out=None):
         if cell is not None:
             derived["cell"] = cell
         code, msg = biology_claim.against_target(derived, one_side(problem, mod.SIDE))
-        if code == 0 and out:
+        if code != 0:   # a true value that does not establish the target (equal to the record, say): never red here
+            return 3, f"needs review: checker ({pid}): the object gives {at}, but {msg}; a maintainer decides"
+        if out:
             with open(out, "w", encoding="utf-8") as f:
-                json.dump({"value": str(value), "cell": cell, "side": mod.SIDE}, f)
-        return code, f"checker ({pid}): the object gives {at}; {msg}"
+                json.dump({"value": str(value), "cell": cell, "side": mod.SIDE, "base": base_files(os.path.dirname(HERE), pid)}, f)
+        return 0, f"checker ({pid}): the object gives {at}; {msg}"
     except (Refused, biology_claim.Refused) as e:
         return 1, f"refused: {e}"
 
 
 # ---- the best result already on main (checked when a ticket is written and again when it is merged)
+class MainUnreadable(Exception):
+    """main's results could not be read: a checked result is then not merged now (the caller retries or leaves it)."""
+
+
 def main_claims(root, ref, pid):
-    """[(cell, lo, hi)] of every claim.json under evidence/<pid>/ in `ref` of the git repository at `root` (unreadable ones
-    skipped): what main already holds for this problem."""
+    """[(cell, lo, hi)] of every claim.json under evidence/<pid>/ in `ref` of the git repository at `root`: what main
+    already holds for this problem. A git read that fails raises MainUnreadable (never "nothing on main"); a claim.json on
+    main that is not a readable interval is skipped (it holds no bound)."""
     import subprocess
     if not ID_RE.fullmatch(pid):
-        return []
+        raise MainUnreadable(f"bad problem id {pid!r}")
     ls = subprocess.run(["git", "-C", root, "ls-tree", "-r", "--name-only", ref, "--", f"evidence/{pid}/"],
                         capture_output=True, text=True, timeout=120)
+    if ls.returncode != 0:
+        raise MainUnreadable(f"git ls-tree {ref} failed: {ls.stderr.strip()[:200]}")
     out = []
     for name in ls.stdout.splitlines():
         if not re.fullmatch(rf"evidence/{re.escape(pid)}/[A-Za-z0-9-]+-[0-9]+/claim\.json", name):
             continue
         p = subprocess.run(["git", "-C", root, "show", f"{ref}:{name}"], capture_output=True, timeout=120)
+        if p.returncode != 0:
+            raise MainUnreadable(f"git show {ref}:{name} failed")
         try:
             c = json.loads(p.stdout.decode("utf-8"), parse_constant=biology_claim.no_constant)
             lo, hi = biology_claim.interval(c["interval"], "claimed")
@@ -134,9 +207,9 @@ def main_claims(root, ref, pid):
 
 def beats_main(value, cell, side, claims):
     """(True, "") when `value` strictly improves every claim main holds for the same cell on its side ("exact": the cell
-    has no result yet), else (False, why)."""
+    has no result yet), else (False, why). A claim on main without a cell counts for every cell (its cell is unknown)."""
     value = Fraction(value)
-    same = [(lo, hi) for c, lo, hi in claims if c == cell]
+    same = [(lo, hi) for c, lo, hi in claims if c == cell or c is None]
     if not same:
         return True, ""
     where = f" for {cell}" if cell else ""

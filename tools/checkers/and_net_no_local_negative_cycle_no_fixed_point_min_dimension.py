@@ -20,6 +20,10 @@ class Refused(Exception):
     pass
 
 
+class Beyond(Refused):
+    """Not decided here: larger than this checker takes, or past its search budget. A maintainer decides (exit 3, never red)."""
+
+
 def sccs(n, out):
     """Tarjan's algorithm, iterative; returns the component id of every vertex."""
     index, low, comp, on, st, c, k = [None] * n, [0] * n, [None] * n, [False] * n, [], 0, 0
@@ -79,8 +83,10 @@ def derive(o):
     if not isinstance(o, dict) or set(o) != {"n", "P", "N"}:
         raise Refused("expected exactly the keys n, P, N")
     n, P, N = o["n"], o["P"], o["N"]
-    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= MAX_N:
+    if not isinstance(n, int) or isinstance(n, bool) or n < 1:
         raise Refused(f'"n" must be an integer from 1 to {MAX_N}')
+    if n > MAX_N:
+        raise Beyond(f'"n" must be an integer from 1 to {MAX_N}' + " (not decided here: a maintainer decides)")
     if not (isinstance(P, list) and isinstance(N, list) and len(P) == n and len(N) == n):
         raise Refused(f'"P" and "N" must each be a list of {n} lists')
     lits = []

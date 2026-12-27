@@ -36,7 +36,8 @@ def step_script(name):
 
 
 CID = next(f[:-5] for f in sorted(os.listdir(os.path.join(ROOT, "problems")))
-           if json.load(open(os.path.join(ROOT, "problems", f), encoding="utf-8"))["verify"] == "certified")
+           if json.load(open(os.path.join(ROOT, "problems", f), encoding="utf-8"))["verify"] == "certified"
+           and os.path.exists(os.path.join(ROOT, "tools", "checkers", f[:-5].replace("-", "_") + ".py")))   # one with a trusted checker
 SHA = "c" * 40
 D = f"evidence/{CID}/alice-1"
 FAKE_GH = r'''#!/usr/bin/env python3
@@ -57,7 +58,8 @@ else:
 
 script = step_script("Validate a proof or a reproducible certified computation")
 ok('CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}' in open(WF, encoding="utf-8").read(), "the switch is a repository variable")
-CASES = [(m, False) for m in ("", "human", "automatic", "Human", "humans", "automatc", " ")] + [("checked", False), ("checked", True)]
+BASE = "import json, sys; sys.path.insert(0, sys.argv[1] + '/tools'); import biology_verify as b; print(json.dumps(b.base_files(sys.argv[1], sys.argv[2])))"
+CASES = [(m, False) for m in ("", "human", "automatic", "Human", "humans", "automatc", " ")] + [("checked", False), ("checked", True), ("checked", "stale")]
 for mode, rederived in CASES:
     with tempfile.TemporaryDirectory() as tmp:
         work, fx, bin_ = (os.path.join(tmp, x) for x in ("work", "fx", "bin"))
@@ -73,9 +75,13 @@ for mode, rederived in CASES:
                   open(os.path.join(fx, "pr.json"), "w"))
         names = ("run.py", "claim.json", "README.md") + (("object.json",) if mode == "checked" else ())
         open(os.path.join(fx, "files.tsv"), "w").write("".join(f"added\t{D}/{f}\t\n" for f in names))
-        verdict = {"head_sha": SHA, "problem": CID, "contract": "certified", "dir": D, "author": "alice", "verdict": "reproducible", "checked": rederived}
+        verdict = {"head_sha": SHA, "problem": CID, "contract": "certified", "dir": D, "author": "alice", "verdict": "reproducible", "checked": bool(rederived)}
         if rederived:
-            verdict.update(checked_value="7", checked_cell=None, checked_side="lower")
+            verdict.update(checked_value="7", checked_cell=None, checked_side="lower",
+                           checked_base=json.loads(subprocess.run([sys.executable, "-I", "-c", BASE, work, CID], check=True,
+                                                                  capture_output=True, text=True).stdout))
+        if rederived == "stale":   # checked against an older checker: one file's sha256 differs from main's
+            verdict["checked_base"][next(iter(verdict["checked_base"]))] = "0" * 64
         json.dump(verdict, open(os.path.join(fx, "verdict.json"), "w"))
         open(os.path.join(bin_, "gh"), "w").write(FAKE_GH)
         os.chmod(os.path.join(bin_, "gh"), 0o755)
@@ -88,9 +94,14 @@ for mode, rederived in CASES:
         ok(p.returncode == 0, f"decide runs (switch {mode!r})" + ("" if p.returncode == 0 else f": {(p.stdout + p.stderr)[-400:]}"))
         ticket = os.path.join(work, "ticket", "ticket.json")
         if mode == "checked":
-            if rederived:
+            if rederived == "stale":
+                ok(not os.path.exists(ticket) and "older problem file or checker" in open(os.path.join(work, "decision.txt")).read(),
+                   "checked: a result checked against an older checker or problem file is not merged; it is re-run"
+                   + ("" if not os.path.exists(ticket) else ": ticket written"))
+            elif rederived:
                 ok(os.path.exists(ticket) and json.load(open(ticket)).get("checked") == {"value": "7", "cell": None, "side": "lower"},
-                   "checked: a re-derived result (with object.json) gets its ticket, carrying the value for the writer")
+                   "checked: a re-derived result (with object.json) gets its ticket, carrying the value for the writer"
+                   + ("" if os.path.exists(ticket) else ": " + open(os.path.join(work, "decision.txt")).read() + p.stdout[-300:]))
             else:
                 ok(not os.path.exists(ticket) and "trusted checker" in open(os.path.join(work, "decision.txt")).read(),
                    "checked: a result no checker re-derived is left for a maintainer")

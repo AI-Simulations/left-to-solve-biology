@@ -18,6 +18,10 @@ class Refused(Exception):
     pass
 
 
+class Beyond(Refused):
+    """Not decided here: larger than this checker takes, or past its search budget. A maintainer decides (exit 3, never red)."""
+
+
 def lev(a, b, cap):
     """Levenshtein distance, stopping early once every entry of a row reaches cap."""
     prev = list(range(len(b) + 1))
@@ -35,13 +39,17 @@ def derive(o):
     if not isinstance(o, dict) or set(o) != {"n", "d", "words"}:
         raise Refused("expected exactly the keys n, d, words")
     n, d = o["n"], o["d"]
-    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= MAX_N:
+    if not isinstance(n, int) or isinstance(n, bool) or n < 1:
         raise Refused(f'"n" must be an integer from 1 to {MAX_N}')
+    if n > MAX_N:
+        raise Beyond(f'"n" must be an integer from 1 to {MAX_N}' + " (not decided here: a maintainer decides)")
     if not isinstance(d, int) or isinstance(d, bool) or not 1 <= d <= n:
         raise Refused(f'"d" must be an integer from 1 to {n}')
     words = o["words"]
-    if not isinstance(words, list) or not 1 <= len(words) <= MAX_WORDS:
+    if not isinstance(words, list) or not words:
         raise Refused(f'"words" must be a list of 1 to {MAX_WORDS} codewords')
+    if len(words) > MAX_WORDS:
+        raise Beyond(f'"words" must be a list of 1 to {MAX_WORDS} codewords' + " (not decided here: a maintainer decides)")
     for x in words:
         if not isinstance(x, str) or len(x) != n or set(x) - set("ACGT"):
             raise Refused(f"every word is {n} letters over A, C, G, T: {str(x)[:40]!r} is not")

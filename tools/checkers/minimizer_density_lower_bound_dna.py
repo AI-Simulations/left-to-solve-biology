@@ -20,6 +20,10 @@ class Refused(Exception):
     pass
 
 
+class Beyond(Refused):
+    """Not decided here: larger than this checker takes, or past its search budget. A maintainer decides (exit 3, never red)."""
+
+
 def derive(o):
     if not isinstance(o, dict) or set(o) != {"w", "k", "f"}:
         raise Refused("expected exactly the keys w, k, f")
@@ -27,8 +31,10 @@ def derive(o):
     for name, v in (("w", w), ("k", k)):
         if not isinstance(v, int) or isinstance(v, bool) or v < 1:
             raise Refused(f'"{name}" must be a positive integer')
-    if w < 2 or k % w != 1 % w or w + k > MAX_WK:
+    if w < 2 or k % w != 1 % w:
         raise Refused(f"need w >= 2, k = 1 mod w and w + k <= {MAX_WK} (larger cells: a maintainer)")
+    if w + k > MAX_WK:
+        raise Beyond(f"need w + k <= {MAX_WK}: larger cells are not decided here (a maintainer decides)")
     f = o["f"]
     L = 4 ** (w + k - 1)
     if not isinstance(f, str) or len(f) != L:

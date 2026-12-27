@@ -28,6 +28,10 @@ class Refused(Exception):
     pass
 
 
+class Beyond(Refused):
+    """Not decided here: larger than this checker takes, or past its search budget. A maintainer decides (exit 3, never red)."""
+
+
 def rat(v, what):
     if isinstance(v, bool) or not isinstance(v, (int, str)) or (isinstance(v, str) and not RAT.fullmatch(v)):
         raise Refused(f'"{what}" must be an exact rational written as "p/q" or an integer')
@@ -75,13 +79,13 @@ def hurwitz(p):
     while len(rows) < len(p):
         a, b = rows[-2], rows[-1]
         if b[0] == 0:
-            raise Refused("the Routh array has a zero in its first column: stability is not certified")
+            raise Beyond("the Routh array has a zero in its first column: stability is not certified")
         nxt = [(b[0] * (a[i + 1] if i + 1 < len(a) else 0) - a[0] * (b[i + 1] if i + 1 < len(b) else 0)) / b[0]
                for i in range(max(len(a), len(b)) - 1)]
         rows.append(nxt or [Fraction(0)])
     for row in rows:
         if row[0] == 0:
-            raise Refused("the Routh array has a zero in its first column: stability is not certified")
+            raise Beyond("the Routh array has a zero in its first column: stability is not certified")
     return all(row[0] > 0 for row in rows)
 
 
@@ -89,8 +93,10 @@ def derive(o):
     if not isinstance(o, dict) or not {"n", "edges", "eps", "delta", "support"} <= set(o) <= {"n", "edges", "eps", "delta", "theta", "support"}:
         raise Refused("expected the keys n, edges, eps, delta, support (and optionally theta)")
     n = o["n"]
-    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= MAX_N:
+    if not isinstance(n, int) or isinstance(n, bool) or n < 1:
         raise Refused(f'"n" must be an integer from 1 to {MAX_N}')
+    if n > MAX_N:
+        raise Beyond(f'"n" must be an integer from 1 to {MAX_N}' + " (not decided here: a maintainer decides)")
     eps, delta = rat(o["eps"], "eps"), rat(o["delta"], "delta")
     theta = rat(o.get("theta", 1), "theta")
     if not (delta > 0 and 0 < eps < delta / (1 + delta)):

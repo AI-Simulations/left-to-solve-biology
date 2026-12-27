@@ -23,6 +23,10 @@ class Refused(Exception):
     pass
 
 
+class Beyond(Refused):
+    """Not decided here: larger than this checker takes, or past its search budget. A maintainer decides (exit 3, never red)."""
+
+
 def parse(t, n_hint=None):
     """(leaves in left-to-right order, internal vertices as (left leaves, right leaves), root first)."""
     order, internal = [], []
@@ -52,8 +56,10 @@ def derive(o):
     lorder, linternal = parse(o["L"])
     rorder, rinternal = parse(o["R"])
     n = len(lorder)
-    if not 2 <= n <= MAX_N:
-        raise Refused(f"n = {n} leaves: this checker takes 2 to {MAX_N} (larger: a maintainer)")
+    if n < 2:
+        raise Refused(f"n = {n} leaves: this checker takes 2 to {MAX_N}")
+    if n > MAX_N:
+        raise Beyond(f"n = {n} leaves: this checker takes 2 to {MAX_N} (larger: not decided here, a maintainer decides)")
     if sorted(lorder) != list(range(n)) or sorted(rorder) != list(range(n)):
         raise Refused(f"both trees must have the leaves 0..{n - 1}, each exactly once")
     # pairs of leaves: their R-vertex and orientation side

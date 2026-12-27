@@ -22,12 +22,16 @@ class Refused(Exception):
     pass
 
 
+class Beyond(Refused):
+    """Not decided here: larger than this checker takes, or past its search budget. A maintainer decides (exit 3, never red)."""
+
+
 def compatible(rows, chars):
     """Exact compatibility of the characters `chars` (column indices) on `rows`."""
     verts = sorted({(c, row[c]) for row in rows for c in chars})
     idx = {v: i for i, v in enumerate(verts)}
     if len(verts) > MAX_VERTICES:
-        raise Refused(f"more than {MAX_VERTICES} (character, state) pairs")
+        raise Beyond(f"more than {MAX_VERTICES} (character, state) pairs: not decided here (a maintainer decides)")
     n = len(verts)
     adj = [0] * n
     for row in rows:
@@ -90,7 +94,7 @@ def compatible(rows, chars):
             return False
         nodes[0] += 1
         if nodes[0] > BUDGET:
-            raise Refused(f"the exact search passed {BUDGET} nodes: not decided here (a maintainer)")
+            raise Beyond(f"the exact search passed {BUDGET} nodes: not decided here (a maintainer)")
         cand = []
         rest = full & ~S
         while rest:
@@ -120,11 +124,15 @@ def derive(o):
     r, M = o["r"], o["matrix"]
     if not isinstance(r, int) or isinstance(r, bool) or not 4 <= r <= 7:
         raise Refused('"r" must be an integer from 4 to 7')
-    if not isinstance(M, list) or not 1 <= len(M) <= MAX_TAXA:
+    if not isinstance(M, list) or not M:
         raise Refused(f'"matrix" must have 1 to {MAX_TAXA} rows (taxa)')
+    if len(M) > MAX_TAXA:
+        raise Beyond(f'"matrix" must have 1 to {MAX_TAXA} rows (taxa)' + " (not decided here: a maintainer decides)")
     k = len(M[0]) if isinstance(M[0], list) else 0
-    if not 2 <= k <= MAX_K:
+    if k < 2:
         raise Refused(f"need 2 to {MAX_K} characters (columns)")
+    if k > MAX_K:
+        raise Beyond(f"more than {MAX_K} characters (columns): not decided here (a maintainer decides)")
     for row in M:
         if not (isinstance(row, list) and len(row) == k and all(isinstance(x, int) and not isinstance(x, bool) and 1 <= x <= r for x in row)):
             raise Refused(f"every row has {k} states in 1..{r}: {str(row)[:60]} does not")

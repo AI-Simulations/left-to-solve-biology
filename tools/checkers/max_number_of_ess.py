@@ -26,6 +26,10 @@ class Refused(Exception):
     pass
 
 
+class Beyond(Refused):
+    """Not decided here: larger than this checker takes, or past its search budget. A maintainer decides (exit 3, never red)."""
+
+
 def entry(v):
     if isinstance(v, int) and not isinstance(v, bool) and abs(v) < 10 ** 30:
         return Fraction(v)
@@ -87,8 +91,10 @@ def derive(o):
     if not isinstance(o, dict) or set(o) != {"n", "A", "supports"}:
         raise Refused("expected exactly the keys n, A, supports")
     n = o["n"]
-    if not isinstance(n, int) or isinstance(n, bool) or not 2 <= n <= MAX_N:
+    if not isinstance(n, int) or isinstance(n, bool) or n < 2:
         raise Refused(f'"n" must be an integer from 2 to {MAX_N}')
+    if n > MAX_N:
+        raise Beyond(f'"n" must be an integer from 2 to {MAX_N}' + " (not decided here: a maintainer decides)")
     A = o["A"]
     if not (isinstance(A, list) and len(A) == n and all(isinstance(r, list) and len(r) == n for r in A)):
         raise Refused(f'"A" must be an {n} x {n} matrix (a list of {n} rows)')
@@ -96,8 +102,10 @@ def derive(o):
     if any(A[i][j] != A[j][i] for i in range(n) for j in range(i)):
         raise Refused("A is not symmetric")
     sup = o["supports"]
-    if not isinstance(sup, list) or not 1 <= len(sup) <= MAX_SUPPORTS:
+    if not isinstance(sup, list) or not sup:
         raise Refused(f'"supports" must list 1 to {MAX_SUPPORTS} supports')
+    if len(sup) > MAX_SUPPORTS:
+        raise Beyond(f'"supports" must list 1 to {MAX_SUPPORTS} supports' + " (not decided here: a maintainer decides)")
     seen = set()
     for s in sup:
         I = indices(s, n)

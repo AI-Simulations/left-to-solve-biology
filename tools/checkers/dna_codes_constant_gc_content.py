@@ -20,6 +20,10 @@ class Refused(Exception):
     pass
 
 
+class Beyond(Refused):
+    """Not decided here: larger than this checker takes, or past its search budget. A maintainer decides (exit 3, never red)."""
+
+
 def small_int(o, k, lo, hi):
     v = o.get(k)
     if not isinstance(v, int) or isinstance(v, bool) or not lo <= v <= hi:
@@ -51,8 +55,10 @@ def derive(o):
     d = small_int(o, "d", 1, n)
     w = small_int(o, "w", 0, n)
     words = o["words"]
-    if not isinstance(words, list) or not 1 <= len(words) <= MAX_WORDS:
+    if not isinstance(words, list) or not words:
         raise Refused(f'"words" must be a list of 1 to {MAX_WORDS} codewords')
+    if len(words) > MAX_WORDS:
+        raise Beyond(f'"words" must be a list of 1 to {MAX_WORDS} codewords' + " (not decided here: a maintainer decides)")
     for x in words:
         if not isinstance(x, str) or len(x) != n or set(x) - set("ACGT"):
             raise Refused(f"every word is {n} letters over A, C, G, T: {str(x)[:40]!r} is not")

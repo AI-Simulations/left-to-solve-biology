@@ -181,13 +181,21 @@ jobs:
             if [ "${CERTIFIED_REVIEW:-}" = checked ]; then
               # the re-derived value must still beat what main holds for its cell (again when the writer merges: the ticket
               # carries it). main's tree is this checkout's HEAD; evidence/ is read from git, not from the sparse checkout.
-              python3 -I - "$ID" > checked.json <<'PY' || { echo "superseded on main: left for a maintainer"; cp why.txt decision.txt; exit 0; }
+              python3 -I - "$ID" > checked.json <<'PY' || { echo "not merged automatically: $(cat why.txt 2>/dev/null)"; cp why.txt decision.txt; exit 0; }
           import json, sys
           sys.path.insert(0, "tools")
           import biology_verify
           v = json.load(open("verdict/verdict.json", encoding="utf-8"))
           c = {"value": v["checked_value"], "cell": v["checked_cell"], "side": v["checked_side"]}
-          ok, why = biology_verify.beats_main(c["value"], c["cell"], c["side"], biology_verify.main_claims(".", "HEAD", sys.argv[1]))
+          # checked with the files main has now: the problem (its target), its checker, the verifier and biology_claim.py
+          base = biology_verify.base_files(".", sys.argv[1])
+          if v.get("checked_base") != base or None in base.values():
+              open("why.txt", "w").write("checked against an older problem file or checker: re-run the check"[:130]); sys.exit(1)
+          try:
+              held = biology_verify.main_claims(".", "HEAD", sys.argv[1])
+          except biology_verify.MainUnreadable:
+              open("why.txt", "w").write("main's results could not be read: left for a maintainer"[:130]); sys.exit(1)
+          ok, why = biology_verify.beats_main(c["value"], c["cell"], c["side"], held)
           if not ok:
               open("why.txt", "w").write(f"superseded: {why}"[:130]); sys.exit(1)
           print(json.dumps(c))

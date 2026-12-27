@@ -50,7 +50,7 @@ CODE = {"table": "GC", "n": 4, "d": 3, "w": 2, "words": ["CCAA", "GGTT"]}   # EX
 rc, out = verify({"interval": ["2", "2"], "cell": "GC(4,3,2)"}, CODE, SMALL)
 ok(rc == 0 and "the object gives 2 for GC(4,3,2)" in out and "target established" in out, "EXAMPLE valid code beating its cell: verified")
 rc, out = verify({"interval": ["2", "3"], "cell": "GC(4,3,2)"}, CODE, SMALL)
-ok(rc == 3 and 'claim exactly ["2", "2"]' in out, "EXAMPLE the derived value inside a wider claim: a maintainer decides (lo = hi = value to be checked)")
+ok(rc == 3 and 'claim exactly' in out, "EXAMPLE the derived value inside a wider claim: a maintainer decides (lo = hi = value to be checked)")
 rc, out = verify({"interval": ["3", "3"], "cell": "GC(4,3,2)"}, CODE, SMALL)
 ok(rc == 1 and "outside the claimed" in out, "EXAMPLE a claim the object does not give: refused")
 rc, out = verify({"interval": ["2", "2"], "cell": "GC(4,2,2)"}, CODE, SMALL)
@@ -93,24 +93,25 @@ def mm(k):
 rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, mm(2), dict(ESS, target={"cells": {"U(6)": {"beat": {"lower": "8"}}}}))
 ok(rc == 0 and "the object gives 9 for U(6)" in out, "EXAMPLE ESS: 9 certified ESSs on 6 strategies (bit masks)")
 rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, mm(2), ESS)
-ok(rc == 1 and "target not established" in out, "EXAMPLE ESS: 9 does not beat the U(6) record 9")
+ok(rc == 3 and "does not beat" in out, "EXAMPLE ESS: 9 does not beat the U(6) record 9: a maintainer decides, never red")
+ESS0 = dict(ESS, target={"cells": {"U(6)": {"beat": {"lower": "0"}}}})   # EXAMPLE record 0: every claim beats it, so the object is judged
 o = mm(2); o["supports"] = [[0, 3], [0, 4]]
 rc, out = verify({"interval": ["2", "2"], "cell": "U(6)"}, o, dict(ESS, target={"cells": {"U(6)": {"beat": {"lower": "1"}}}}))
 ok(rc == 0, "EXAMPLE ESS: supports as index lists")
 o = mm(2); o["supports"] = [[0, 1]]   # same triangle: A_II = [[1/2, 0], [0, 1/2]], strategy 3 earns more
-rc, out = verify({"interval": ["1", "1"], "cell": "U(6)"}, o, ESS)
+rc, out = verify({"interval": ["1", "1"], "cell": "U(6)"}, o, ESS0)
 ok(rc == 1 and "support [0, 1]" in out, "EXAMPLE ESS: a support that is no ESS is refused")
 o = mm(2); o["supports"] = [[0]]
-rc, out = verify({"interval": ["1", "1"], "cell": "U(6)"}, o, ESS)
+rc, out = verify({"interval": ["1", "1"], "cell": "U(6)"}, o, ESS0)
 ok(rc == 1 and "strict complementarity" in out, "EXAMPLE ESS: a pure strategy beaten by another")
 o = mm(2); o["supports"] = [9, 9]
-rc, out = verify({"interval": ["2", "2"], "cell": "U(6)"}, o, ESS)
+rc, out = verify({"interval": ["2", "2"], "cell": "U(6)"}, o, ESS0)
 ok(rc == 1 and "listed twice" in out, "EXAMPLE ESS: a support listed twice")
 o = mm(2); o["A"][0][3] = 2
-rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, o, ESS)
+rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, o, ESS0)
 ok(rc == 1 and "not symmetric" in out, "EXAMPLE ESS: a non-symmetric matrix")
 o = mm(2); o["A"][0][0] = 0.5
-rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, o, ESS)
+rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, o, ESS0)
 ok(rc == 1 and "not an integer or an exact rational" in out, "EXAMPLE ESS: a float entry is refused")
 ok(biology_check.check(ESS, "max-number-of-ess.json") == [], "max-number-of-ess: its per-cell target is valid")
 ok(pc.against_target({"interval": ["22579", "22579"], "cell": "U(25)"}, ESS)[0] == 0
@@ -223,7 +224,7 @@ rc, out = verify({"interval": [str(c), str(c)], "cell": "S85"}, {"sequence": "S8
 ok(rc == 0, "EXAMPLE hp fold of S85: verified against a stub record")
 rc, out = verify({"interval": [str(c), str(c)], "cell": "S100a"}, {"sequence": "S85", "moves": ms}, stub)
 ok(rc == 1, "EXAMPLE hp: a claim whose cell is not the folded sequence is refused")
-rc, out = verify({"interval": ["0", "0"], "cell": "S85"}, {"sequence": "S85", "moves": "RL" + "R" * 82}, stub)
+rc, out = verify({"interval": [str(c), str(c)], "cell": "S85"}, {"sequence": "S85", "moves": "RL" + "R" * 82}, stub)
 ok(rc == 1 and "not self-avoiding" in out, "EXAMPLE hp: a walk that revisits a site is refused")
 ok(biology_check.check(HP, "hp-2d-square-benchmark-100mers.json") == [], "hp: its per-cell target is valid")
 ok(pc.against_target({"interval": ["49", "49"], "cell": "S100a"}, HP)[0] == 0 and pc.against_target({"interval": ["48", "48"], "cell": "S100a"}, HP)[0] != 0,
@@ -237,8 +238,12 @@ NON = {(5, 1), (6, 1), (6, 2), (6, 3), (1, 4), (2, 4), (5, 4), (3, 5), (4, 5), (
 GEN = {"n": 6, "edges": [[j - 1, i - 1] for j in range(1, 7) for i in range(1, 7) if j != i and (j, i) not in NON],
        "eps": "1/1000", "delta": str(Fr(29, 25) * Fr(1, 1000)), "support": list(range(6))}
 ok(ctc.derive(GEN) == (None, 6), "ctln: Geneson's published counterexample is re-derived (stable, nondegenerate, full non-clique support)")
+CT6 = dict(CT, target={"known": ["5", "6"], "beat": {"upper": "6"}})   # EXAMPLE: the target main dropped (it refused real claims)
+rc, out = verify({"interval": ["6", "6"]}, GEN, CT6)
+ok(rc == 3, "ctln: re-submitting a 6-neuron counterexample is not progress (6 is known): a maintainer decides, never red")
+ok("target" not in CT, "ctln: no target on main (24 of 24 real claims were refused by it)")
 rc, out = verify({"interval": ["6", "6"]}, GEN, CT)
-ok(rc == 1 and "hi < 6" in out, "ctln: re-submitting a 6-neuron counterexample is not progress (6 is known)")
+ok(rc == 3 and "needs review" in out, "ctln without a target: the object is re-derived, a maintainer decides")
 stub = dict(CT, target={"beat": {"upper": "7"}})
 rc, out = verify({"interval": ["6", "6"]}, GEN, stub)
 ok(rc == 0, "ctln: the same object verifies against a stub record of 7")
@@ -257,7 +262,7 @@ ok(biology_check.check(CT, "ctln-target-free-clique-smallest-counterexample.json
 # --- one side only: a checked object counts only on the side it bounds
 two = dict(CT, target={"known": ["5", "6"], "beat": {"lower": "5", "upper": "6"}})
 rc, out = verify({"interval": ["6", "6"]}, GEN, two)
-ok(rc == 1, "ctln with a two-sided target: a 6-neuron counterexample does not count as a lower bound 6 > 5")
+ok(rc == 3, "ctln with a two-sided target: a 6-neuron counterexample does not count as a lower bound 6 > 5 (a maintainer decides)")
 ok(bv.one_side(two, "upper")["target"] == {"known": ["5", "6"], "beat": {"upper": "6"}}, "one_side keeps only the beat the object can bound")
 ok("target" not in bv.one_side(dict(CT, target={"beat": {"lower": "5"}}), "upper"), "one_side: nothing left on that side: no target (a maintainer)")
 rc, out = verify({"interval": ["6", "6"]}, GEN, dict(CT, target={"beat": {"lower": "5"}}))
@@ -275,7 +280,7 @@ def mz_ok(f):
         return False
 ok(all(mzc.derive({"w": 2, "k": 1, "f": f})[1] >= Fr(11, 16) for f in (format(b, "016b")[::-1] for b in range(1 << 16)) if mz_ok(f)),
    "minimizer: no forward (2,1) table beats the Kille et al. bound 11/16 (all 2^16 tables)")
-rc, out = verify({"interval": ["1/2", "1"], "cell": "(3,1)"}, {"w": 3, "k": 1, "f": "2" + "0" * 63}, MZ)
+rc, out = verify({"interval": ["1/2", "1/2"], "cell": "(3,1)"}, {"w": 3, "k": 1, "f": "2" + "0" * 63}, MZ)
 ok(rc == 1 and "not forward" in out, "EXAMPLE minimizer: a table that breaks f(u) <= f(v) + 1 is refused")
 stub = dict(MZ, target={"cells": {"(2,1)": {"inside": ["43/64", "45/64"]}}})
 rc, out = verify({"interval": ["11/16", "11/16"], "cell": "(2,1)"}, {"w": 2, "k": 1, "f": OPT21}, stub)
@@ -306,7 +311,7 @@ stub = dict(PP, target={"cells": {"r=4": {"beat": {"lower": "3"}}}})
 rc, out = verify({"interval": ["4", "4"], "cell": "r=4"}, {"r": 4, "matrix": M4}, stub)
 ok(rc == 0, "EXAMPLE perfect phylogeny: a minimally incompatible set of 4 four-state characters verifies against a stub record")
 rc, out = verify({"interval": ["4", "4"], "cell": "r=4"}, {"r": 4, "matrix": M4}, PP)
-ok(rc == 1, "EXAMPLE perfect phylogeny: 4 characters do not beat the record 5")
+ok(rc == 3, "EXAMPLE perfect phylogeny: 4 characters do not beat the record 5: a maintainer decides, never red")
 rc, out = verify({"interval": ["5", "5"], "cell": "r=4"}, {"r": 4, "matrix": [row + [row[0]] for row in M4]}, stub)
 ok(rc == 1 and "not minimal" in out, "EXAMPLE perfect phylogeny: adding a fifth character keeps it incompatible without it: not minimal")
 rc, out = verify({"interval": ["4", "4"], "cell": "r=4"}, {"r": 4, "matrix": [[1, 1, 1, 1], [2, 2, 2, 2]]}, stub)
@@ -355,7 +360,10 @@ with tempfile.TemporaryDirectory() as tmp:
     json.dump(CODE, open(os.path.join(d, "object.json"), "w"))
     o = os.path.join(tmp, "verified.json")
     rc, _ = bv.verify(d, SMALL, o)
-    ok(rc == 0 and json.load(open(o)) == {"value": "2", "cell": "GC(4,3,2)", "side": "lower"}, "--out: the re-derived value, cell and side, for the verdict")
+    got = json.load(open(o))
+    ok(rc == 0 and {k: got[k] for k in ("value", "cell", "side")} == {"value": "2", "cell": "GC(4,3,2)", "side": "lower"}
+       and got["base"] == bv.base_files(ROOT, "dna-codes-constant-gc-content") and None not in got["base"].values(),
+       "--out: the re-derived value, cell and side, and the sha256 of the four files it was checked with")
     o2 = os.path.join(tmp, "none.json")
     bv.verify(d, dict(SMALL, target={"cells": {"GC(4,3,2)": {"beat": {"lower": "5"}}}}), o2)
     ok(not os.path.exists(o2), "--out: nothing written unless verified")
@@ -412,6 +420,35 @@ ok('biology_verify.py "pr/$D" "base/problems/$ID.json"' in wf, "check.yml runs t
 ok('"checked": checked == "true"' in wf, "check.yml records checked in the verdict")
 am = open(os.path.join(ROOT, ".github", "workflows", "automerge.yml"), encoding="utf-8").read()
 ok('CERTIFIED_REVIEW:-}" = checked' in am and '["checked"] is True' in am, "automerge.yml: BIOLOGY_CERTIFIED_REVIEW=checked merges only checked verdicts")
+
+
+# --- round 3: invited work is never red for what the checker cannot decide
+TGs = dict(TG, target={"cells": {"n=16": {"beat": {"lower": "44"}}}})
+rc, out = verify({"interval": ["44", "44"], "cell": "n=16"}, {"L": [0, 1], "R": [0, 1]}, TGs)
+ok(rc == 3 and "does not beat" in out, "round 3: an exact claim equal to the record (gamma(16) [44, 44]) is not red, whatever its object")
+MZ = problem("minimizer-density-lower-bound-dna")
+cell = next(iter(MZ["target"]["cells"]))
+lowb = dict(MZ, target={"cells": {cell: {"beat": {"lower": "0", "upper": "1"}}}})
+rc, out = verify({"interval": ["1/2", "1"], "cell": cell}, {"bogus": 1}, lowb)
+ok(rc == 3 and "not one value" in out, "round 3: a lower-bound claim on the minimizer (an interval, not the scheme's one value) goes to a maintainer before the object is read")
+DNAe = dict(DNA, target={"cells": {"GC(4,3,2)": {"beat": {"lower": "1", "upper": "9"}}}})
+rc, out = verify({"interval": ["0", "5"], "cell": "GC(4,3,2)"}, {"not": "a code"}, DNAe)
+ok(rc == 3 and "not one value" in out, "round 3: an upper-bound claim (E(6,4) style) on a lower-bound checker is not red, even with an object it cannot read")
+big = dict(CODE, words=["A" * 4] * 5000)
+rc, out = verify({"interval": ["5000", "5000"], "cell": "GC(4,3,2)"}, big, SMALL)
+ok(rc == 3 and "does not decide" in out, "round 3: an object larger than the checker takes (dna-codes 4096 words) is exit 3, not red")
+import importlib
+for fn in sorted(os.listdir(os.path.join(ROOT, "tools", "checkers"))):
+    if fn.endswith(".py") and fn != "hp_2d_square_benchmark_100mers.py":
+        m = importlib.import_module(fn[:-3])
+        ok(issubclass(m.Beyond, m.Refused), f"round 3: {fn} has Beyond (not decided here) as a kind of Refused")
+ok(bv.beats_main("7", "n=4", "lower", [(None, F(8), F(8))]) == (False, "main already has a result of at least 8 for n=4"), "round 3: a claim on main without a cell counts for every cell")
+with tempfile.TemporaryDirectory() as tmp:
+    try:
+        bv.main_claims(tmp, "HEAD", "dna-codes-constant-gc-content"); raised = False
+    except bv.MainUnreadable:
+        raised = True
+    ok(raised, "round 3: a failed git read of main is MainUnreadable, never 'nothing on main'")
 
 print("all ok" if not FAIL else f"{FAIL} failures")
 sys.exit(1 if FAIL else 0)

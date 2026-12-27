@@ -295,8 +295,12 @@ class Writer:
             return "final"
         c = t.get("checked")
         if c:
-            ok, why = biology_verify.beats_main(c["value"], c["cell"], c["side"],
-                                                biology_verify.main_claims(self.root, f"origin/{self.branch}", t["id"]))
+            try:
+                held = biology_verify.main_claims(self.root, f"origin/{self.branch}", t["id"])
+            except biology_verify.MainUnreadable as e:
+                self.log(f"#{t['pr']}: main's results could not be read ({e}): tried again later")
+                return "later"
+            ok, why = biology_verify.beats_main(c["value"], c["cell"], c["side"], held)
             if not ok:
                 self.log(f"#{t['pr']}: {why}: not merged")
                 self.status(t["sha"], "failure", f"superseded: {why}")

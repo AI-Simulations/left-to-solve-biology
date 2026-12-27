@@ -354,6 +354,7 @@ jobs:
           if out["checked"]:
               v = json.load(open("verified.json", encoding="utf-8"))   # written by main's tools/biology_verify.py only
               out["checked_value"], out["checked_cell"], out["checked_side"] = v["value"], v["cell"], v["side"]
+              out["checked_base"] = v["base"]   # sha256 of the problem, its checker and the verifier it was checked with
           print(json.dumps(out, indent=2))
           PY
           { echo "### Biology check: $V contract, verdict $VERDICT"; echo; sed 's/^/    /' run.txt | head -c 60000; } >> "$GITHUB_STEP_SUMMARY"
