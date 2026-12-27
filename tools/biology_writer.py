@@ -349,8 +349,9 @@ class Writer:
                 text = (out.decode("utf-8", "replace") if isinstance(out, bytes) else str(out)) + "\n" + err
                 kind = merge_refusal(text)
                 self.log(f"#{t['pr']}: merge refused ({kind}, attempt {attempt}): {text.strip()[:300]}")
-                if t.get("checked") and "Base branch was modified" in text:
-                    return "later"   # main moved: the next drain fetches it and checks the four files and the best result again
+                if kind == "retry" and (t.get("checked") or t.get("kind") == "proof"):
+                    return "later"   # main may have moved: the next drain fetches it and checks the statement, or the four files
+                    # and the best result, again before any new attempt
                 if kind == "final":
                     self.status(t["sha"], "failure", "GitHub refused the merge (closed, draft, conflict or pushed since): "
                                 + re.sub(r"\s+", " ", text.strip())[:60])

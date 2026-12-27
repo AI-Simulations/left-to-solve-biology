@@ -63,10 +63,11 @@ def read_json(path, what):
         return json.load(open(path, encoding="utf-8"), parse_constant=biology_claim.no_constant)
     except biology_claim.Refused as e:
         raise Refused(f"{what}: {e}")
-    except (ValueError, UnicodeDecodeError) as e:   # (json.JSONDecodeError is a ValueError)
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
         raise Refused(f"{what} is not valid JSON ({e})")
-    except (RecursionError, MemoryError) as e:   # valid JSON nested deeper than Python reads here: not decided
-        raise TooDeep(f"{what} is nested too deeply to read here ({type(e).__name__})")
+    except (RecursionError, MemoryError, ValueError) as e:   # valid JSON that Python does not read here (nested too deeply, a
+        # number of more than 4300 digits): not decided
+        raise TooDeep(f"{what} is nested too deeply or holds a number too long to read here ({type(e).__name__})")
 
 
 def target_for(problem, cell):

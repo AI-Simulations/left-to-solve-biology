@@ -476,9 +476,11 @@ finally:
     bv.checker_for = real
 ok(rc == 3 and "ZeroDivisionError" in out, "round 3: a checker that stops on an error decides nothing (exit 3), never red")
 rc, out = verify({"interval": ["2", "2"], "cell": "GC(4,3,2)"}, None, SMALL, raw="[" * 200000 + "]" * 200000)
-ok(rc == 3 and "nested too deeply" in out, "round 3: an object.json nested deeper than Python reads (under 500 KB) is exit 3, not red")
+ok(rc == 3 and "too deeply" in out, "round 3: an object.json nested deeper than Python reads (under 500 KB) is exit 3, not red")
 rc, out = verify({"interval": ["2", "2"], "cell": "GC(4,3,2)"}, None, SMALL, raw="{not json")
 ok(rc == 1 and "not valid JSON" in out, "round 3: an object.json that is not JSON stays red")
+rc, out = verify({"interval": ["2", "2"], "cell": "GC(4,3,2)"}, None, SMALL, raw='{"n": ' + "9" * 5000 + "}")
+ok(rc == 3 and "too long" in out, "round 3: a number of more than 4300 digits in object.json is exit 3, not red")
 
 
 print("all ok" if not FAIL else f"{FAIL} failures")
