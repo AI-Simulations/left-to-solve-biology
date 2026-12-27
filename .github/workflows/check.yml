@@ -7,10 +7,10 @@
 #  check     compiles the Lean files a pull request (or a push) adds or changes, then audits them with tools/guard.py:
 #            a proof must prove its problem's Statements/<id>.lean exactly, with no sorry and no axiom beyond propext,
 #            Classical.choice and Quot.sound. A changed statement's existing proof is checked again. Toolchain and Mathlib
-#            restored from the cache warm-cache.yml fills on main. Keeps, for automerge.yml, the statement text each
+#            restored from the cache warm-cache.yml fills on main for a push; a pull request run restores no cache. Keeps, for automerge.yml, the statement text each
 #            accepted proof was checked against (artifact lean-verdict).
 #  evidence  for a pull request adding evidence/<id>/<login>-<n>/: the program re-run in a Docker sandbox without
-#            network (image restored from the cache warm-cache.yml fills) and compared with its claim
+#            network (image built in the run, no cache) and compared with its claim
 #            (tools/biology_run.sh). Writes the verdict (artifact evidence-verdict) that automerge.yml reads:
 #            "reproducible" when the claim held.
 #  tests     the repository's own tests (tests/), and every problem file through tools/biology_check.py; for a push,
@@ -210,10 +210,10 @@ jobs:
           fi
           cp "$L" targets.txt
           echo "Lean files to check: $(wc -l < targets.txt)"
-      # Restore only: the cache is filled on main by warm-cache.yml, which every pull request can read. A cache saved
-      # from a pull request is visible to that pull request alone and, at several GB a copy, thousands of them would
-      # evict each other; so none is saved here. The paths and key must stay identical to warm-cache.yml's.
+      # Restore only, and only for a push (main): a pull request run restores no cache and installs the toolchain and
+      # Mathlib's cache itself. None is saved here. The paths and key must stay identical to warm-cache.yml's.
       - name: Restore Lean toolchain and packages
+        if: github.event_name != 'pull_request'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0 (the v4 tag on 9 Dec 2026)
         with:
           path: |
@@ -300,19 +300,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir base && git -C pr archive HEAD^1 tools problems Statements | tar -x -C base
-          # the sandbox image's cache key: its tag (the requirements) and the script that builds it
-          echo "image=bio-run-image-v1-$(sha256sum base/tools/biology_requirements.txt | cut -c1-12)-$(sha256sum base/tools/biology_run.sh | cut -c1-12)" >> "$GITHUB_OUTPUT"
-      # Restore only (filled on main by warm-cache.yml): no image build and no pull from Docker Hub or PyPI per pull
-      # request. On a miss, tools/biology_run.sh builds the image as before.
-      - name: Restore the sandbox image
-        id: image
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0 (the v4 tag on 9 Dec 2026)
-        with:
-          path: /tmp/bio-image
-          key: ${{ steps.base.outputs.image }}
-      - name: Load the sandbox image
-        if: steps.image.outputs.cache-hit == 'true'
-        run: docker load -q -i /tmp/bio-image/image.tar
+      # No cache in a pull request run: tools/biology_run.sh builds the sandbox image from the pinned base image and
+      # requirements.
       - name: Re-run in a sandbox and compare with the claim
         env:
           ID: ${{ needs.route.outputs.id }}
