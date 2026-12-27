@@ -59,7 +59,7 @@ jobs:
           # Repository variable (Settings > Secrets and variables > Actions > Variables): "human" leaves every certified
           # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). "checked" merges
           # only those a trusted checker re-derived from their object (verdict "checked": true, tools/biology_verify.py).
-          # Unset: automatic.
+          # Unset, empty or "automatic": automatic. Any other value is treated as "human", so a typo never merges.
           CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}
         run: |
           set -euo pipefail
@@ -169,11 +169,17 @@ jobs:
                 and str(v.get("author", "")).lower() == pr["user"]["login"].lower())
           sys.exit(0 if ok else 1)
           PY
+            # Only unset, empty or "automatic" merges every reproducible computation; "checked" merges those a trusted
+            # checker re-derived. "human", and any other value (a typo such as "Human" or "checkd"), leaves the computation
+            # for a maintainer: a mistyped switch fails closed.
             if [ "${CERTIFIED_REVIEW:-}" = checked ] && ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open("verdict/verdict.json"))["checked"] is True else 1)' 2>/dev/null; then
               echo "only results re-derived by a trusted checker merge here (BIOLOGY_CERTIFIED_REVIEW=checked): left for a maintainer"
               echo "reproducible, but no trusted checker re-derived it; a maintainer merges it after reading run.py" > decision.txt; exit 0
             fi
-            if [ "${CERTIFIED_REVIEW:-}" = human ]; then
+            if [ -n "${CERTIFIED_REVIEW:-}" ] && [ "$CERTIFIED_REVIEW" != automatic ] && [ "$CERTIFIED_REVIEW" != checked ]; then
+              if [ "$CERTIFIED_REVIEW" != human ]; then
+                echo "BIOLOGY_CERTIFIED_REVIEW has the unknown value '${CERTIFIED_REVIEW:0:40}': treated as \"human\""
+              fi
               echo "certified computations are reviewed by a maintainer before merging (BIOLOGY_CERTIFIED_REVIEW=human): left for a maintainer"
               echo "reproducible; certified results are merged by a maintainer after reading run.py" > decision.txt; exit 0
             fi
