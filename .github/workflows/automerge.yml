@@ -57,8 +57,9 @@ jobs:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           OWN_RUN: ${{ github.run_id }}
           # Repository variable (Settings > Secrets and variables > Actions > Variables): "human" leaves every certified
-          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). Unset, empty or
-          # "automatic": automatic. Any other value is treated as "human", so a typo never merges.
+          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). "checked" merges
+          # only those a trusted checker re-derived from their object (verdict "checked": true, tools/biology_verify.py).
+          # Unset, empty or "automatic": automatic. Any other value is treated as "human", so a typo never merges.
           CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}
         run: |
           set -euo pipefail
@@ -120,13 +121,15 @@ jobs:
           if not rows or any(st != "added" or prev for st, _, prev in rows):
               no("a contribution only adds files")
           names = [n for _, n, _ in rows]
-          ev = [re.fullmatch(rf"evidence/({ID})/([A-Za-z0-9-]+)-(\d+)/(run\.py|claim\.json|README\.md)", n) for n in names]
+          # object.json (optional): the object a trusted checker re-derives the number from (tools/biology_verify.py), data only
+          ev = [re.fullmatch(rf"evidence/({ID})/([A-Za-z0-9-]+)-(\d+)/(run\.py|claim\.json|README\.md|object\.json)", n) for n in names]
           notes = [re.fullmatch(rf"notes/({ID})/([A-Za-z0-9-]+)-(\d+)\.md", n) for n in names]
           files = [m for m in ev if m]
-          if len(files) != 3 or len(files) + sum(1 for m in notes if m) != len(names) or len(names) > 4:
-              no("needs exactly run.py, claim.json, README.md in one evidence/<id>/<login>-<n>/ (and at most its note)")
+          if len(files) not in (3, 4) or len(files) + sum(1 for m in notes if m) != len(names) or len(names) > 5:
+              no("needs run.py, claim.json, README.md (and object.json) in one evidence/<id>/<login>-<n>/ (and at most its note)")
           keys = {m.groups()[:3] for m in files} | {m.groups() for m in notes if m}
-          if len(keys) != 1 or {m.group(4) for m in files} != {"run.py", "claim.json", "README.md"}:
+          kinds = sorted(m.group(4) for m in files)
+          if len(keys) != 1 or kinds not in (sorted(["run.py", "claim.json", "README.md"]), sorted(["run.py", "claim.json", "README.md", "object.json"])):
               no("the evidence folder and the note must share one <id>/<login>-<n>")
           pid, login, n = keys.pop()
           if login.lower() != pr["user"]["login"].lower():
@@ -175,9 +178,38 @@ jobs:
                 and str(v.get("author", "")).lower() == pr["user"]["login"].lower())
           sys.exit(0 if ok else 1)
           PY
-            # Only unset, empty or "automatic" merges automatically. "human", and any other value (a typo such as
-            # "Human" or "automatc"), leaves the computation for a maintainer: a mistyped switch fails closed.
-            if [ -n "${CERTIFIED_REVIEW:-}" ] && [ "$CERTIFIED_REVIEW" != automatic ]; then
+            # Only unset, empty or "automatic" merges every reproducible computation; "checked" merges those a trusted
+            # checker re-derived. "human", and any other value (a typo such as "Human" or "checkd"), leaves the computation
+            # for a maintainer: a mistyped switch fails closed.
+            if [ "${CERTIFIED_REVIEW:-}" = checked ] && ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open("verdict/verdict.json"))["checked"] is True else 1)' 2>/dev/null; then
+              echo "only results re-derived by a trusted checker merge here (BIOLOGY_CERTIFIED_REVIEW=checked): left for a maintainer"
+              echo "reproducible, but no trusted checker re-derived it; a maintainer merges it after reading run.py" > decision.txt; exit 0
+            fi
+            if [ "${CERTIFIED_REVIEW:-}" = checked ]; then
+              # the re-derived value must still beat what main holds for its cell (again when the writer merges: the ticket
+              # carries it). main's tree is this checkout's HEAD; evidence/ is read from git, not from the sparse checkout.
+              python3 -I - "$ID" > checked.json <<'PY' || { echo "not merged automatically: $(cat why.txt 2>/dev/null)"; cp why.txt decision.txt; exit 0; }
+          import json, sys
+          sys.path.insert(0, "tools")
+          import biology_verify
+          v = json.load(open("verdict/verdict.json", encoding="utf-8"))
+          c = {"value": v["checked_value"], "cell": v["checked_cell"], "side": v["checked_side"], "base": v.get("checked_base")}
+          # checked with the files main has now: the problem (its target), its checker, the verifier and biology_claim.py
+          base = biology_verify.base_files(".", sys.argv[1])
+          if v.get("checked_base") != base or None in base.values():
+              open("why.txt", "w").write("checked against an older problem file or checker: re-run the check"[:130]); sys.exit(1)
+          try:
+              held = biology_verify.main_claims(".", "HEAD", sys.argv[1])
+          except biology_verify.MainUnreadable:
+              open("why.txt", "w").write("main's results could not be read: left for a maintainer"[:130]); sys.exit(1)
+          ok, why = biology_verify.beats_main(c["value"], c["cell"], c["side"], held)
+          if not ok:
+              open("why.txt", "w").write(f"superseded: {why}"[:130]); sys.exit(1)
+          # (the ticket carries the four sha256: the writer compares them with main again just before it merges)
+          print(json.dumps(c))
+          PY
+            fi
+            if [ -n "${CERTIFIED_REVIEW:-}" ] && [ "$CERTIFIED_REVIEW" != automatic ] && [ "$CERTIFIED_REVIEW" != checked ]; then
               if [ "$CERTIFIED_REVIEW" != human ]; then
                 echo "BIOLOGY_CERTIFIED_REVIEW has the unknown value '${CERTIFIED_REVIEW:0:40}': treated as \"human\""
               fi
@@ -211,6 +243,10 @@ jobs:
                "subject": f"Biology result: {pid} (#{n})", "body": "\n".join(lines), "created": int(time.time())}
           if kind == "proof":
               t["statement"] = stmt  # sha256 of the Statements/<id>.lean checked: the writer merges only while main has it
+          try:   # BIOLOGY_CERTIFIED_REVIEW=checked: the re-derived value; the writer merges only while it still beats main
+              t["checked"] = json.load(open("checked.json", encoding="utf-8"))
+          except (OSError, ValueError):
+              pass
           print(json.dumps(t))
           PY
           cat ticket/ticket.json
