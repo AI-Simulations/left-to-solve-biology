@@ -228,6 +228,31 @@ ok(biology_check.check(HP, "hp-2d-square-benchmark-100mers.json") == [], "hp: it
 ok(pc.against_target({"interval": ["49", "49"], "cell": "S100a"}, HP)[0] == 0 and pc.against_target({"interval": ["48", "48"], "cell": "S100a"}, HP)[0] != 0,
    "EXAMPLE hp S100a: 49 contacts beats 48; 48 does not")
 
+# --- ctln: Geneson's 6-vertex counterexample (arXiv 2607.21396, nonedge matrix eq. 19) at delta = 29/25 eps
+CT = problem("ctln-target-free-clique-smallest-counterexample")
+import ctln_target_free_clique_smallest_counterexample as ctc  # noqa: E402
+from fractions import Fraction as Fr  # noqa: E402
+NON = {(5, 1), (6, 1), (6, 2), (6, 3), (1, 4), (2, 4), (5, 4), (3, 5), (4, 5), (4, 6), (5, 6)}   # source -> target
+GEN = {"n": 6, "edges": [[j - 1, i - 1] for j in range(1, 7) for i in range(1, 7) if j != i and (j, i) not in NON],
+       "eps": "1/1000", "delta": str(Fr(29, 25) * Fr(1, 1000)), "support": list(range(6))}
+ok(ctc.derive(GEN) == (None, 6), "ctln: Geneson's published counterexample is re-derived (stable, nondegenerate, full non-clique support)")
+rc, out = verify({"interval": ["6", "6"]}, GEN, CT)
+ok(rc == 1 and "hi < 6" in out, "ctln: re-submitting a 6-neuron counterexample is not progress (6 is known)")
+stub = dict(CT, target={"beat": {"upper": "7"}})
+rc, out = verify({"interval": ["6", "6"]}, GEN, stub)
+ok(rc == 0, "ctln: the same object verifies against a stub record of 7")
+rc, out = verify({"interval": ["6", "6"]}, dict(GEN, delta=str(Fr(1, 1000))), stub)
+ok(rc == 1 and "illegal parameters" in out, "ctln: eps outside the legal range is refused")
+rc, out = verify({"interval": ["2", "2"]}, {"n": 2, "edges": [], "eps": "1/4", "delta": "1/2", "support": [0]}, stub)
+ok(rc == 1 and "target-free clique" in out, "EXAMPLE ctln: a stable fixed point on a target-free clique is refused (agrees with the conjecture)")
+rc, out = verify({"interval": ["2", "2"]}, {"n": 2, "edges": [[0, 1]], "eps": "1/4", "delta": "1/2", "support": [0]}, stub)
+ok(rc == 1 and "off-support" in out, "EXAMPLE ctln: a support whose target is active is not a fixed point")
+P = lambda *roots: [c for c in __import__("functools").reduce(lambda p, r: [a - r * b for a, b in zip(p + [Fr(0)], [Fr(0)] + p)], roots, [Fr(1)])]
+ok(ctc.hurwitz(P(-1, -2, -3, -4)) and not ctc.hurwitz(P(-1, -2, 5)) and not ctc.hurwitz([Fr(1), Fr(-1), Fr(1)]),
+   "ctln: the Routh test accepts roots -1..-4 and rejects a positive root and a complex pair with positive real part")
+ok(ctc.charpoly([[Fr(1), Fr(2)], [Fr(3), Fr(4)]]) == [1, -5, -2], "ctln: characteristic polynomial of [[1,2],[3,4]] is t^2 - 5t - 2")
+ok(biology_check.check(CT, "ctln-target-free-clique-smallest-counterexample.json") == [], "ctln: its target is valid")
+
 # --- the cell key in biology_claim.py (what biology_run.sh checks for every certified problem)
 ok(pc.against_target({"interval": ["153", "153"], "cell": "GC(10,6,5)"}, DNA)[0] == 0, "EXAMPLE dna-codes: 153 in GC(10,6,5) establishes the target")
 ok(pc.against_target({"interval": ["152", "152"], "cell": "GC(10,6,5)"}, DNA)[0] == 1, "EXAMPLE dna-codes: 152 in GC(10,6,5) does not")
