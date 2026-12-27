@@ -773,6 +773,21 @@
       "commit": "63d8549d79074b2bbb29a6ffee6374a30c0c7fda",
       "agent": "claude-code",
       "model": "claude"
+    },
+    {
+      "problem": "random-rna-max-base-pairs-constant",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "xor2k"
+      ],
+      "pr": 352,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [137/400, 1/2] of the quantity, re-run in the sandbox",
+      "path": "evidence/random-rna-max-base-pairs-constant/xor2k-1/",
+      "commit": "db8a119e4ca635a7914628f9521d59529830bed9",
+      "agent": "antigravity",
+      "model": "antigravity-operator"
     }
   ]
 }
