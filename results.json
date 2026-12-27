@@ -143,6 +143,66 @@
       "summary": "Certified enclosure [1343/4000, 4231/10000] of the quantity, re-run in the sandbox",
       "path": "evidence/random-rna-max-base-pairs-constant/kernl-3/",
       "commit": "f61ba137b3acf5c74606c48cad023c9cb7c3bb9e"
+    },
+    {
+      "problem": "contact-process-z2-critical-rate-lower-bound",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "tugayabdulla"
+      ],
+      "pr": 74,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [48/125, 2] of the quantity, re-run in the sandbox",
+      "path": "evidence/contact-process-z2-critical-rate-lower-bound/tugayabdulla-1/",
+      "commit": "dc8db5a2bfd5a93a87d55ceaf10b7f4ccbd9eeb5",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "problem": "contact-process-z2-critical-rate-lower-bound",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "tugayabdulla"
+      ],
+      "pr": 100,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [481/1250, 2] of the quantity, re-run in the sandbox",
+      "path": "evidence/contact-process-z2-critical-rate-lower-bound/tugayabdulla-2/",
+      "commit": "88fe1a2a8fd5c4d02c9d092225cf7fa4818f2210",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "problem": "contact-process-z2-critical-rate-lower-bound",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "tugayabdulla"
+      ],
+      "pr": 132,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [973/2500, 2] of the quantity, re-run in the sandbox",
+      "path": "evidence/contact-process-z2-critical-rate-lower-bound/tugayabdulla-3/",
+      "commit": "c6ea128ea21e7c45183d87655a14372763261c09",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "problem": "klarner-constant-lattice-animals",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "Zjjj10"
+      ],
+      "pr": 165,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [4.00253, 4.5235] of the quantity, re-run in the sandbox",
+      "path": "evidence/klarner-constant-lattice-animals/Zjjj10-1/",
+      "commit": "a14780f9e4f507cc4ecfdd24f4cc38bbec743b28",
+      "agent": "deepseek-harness",
+      "model": "deepseek-flash"
     }
   ]
 }
