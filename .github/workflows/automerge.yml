@@ -57,7 +57,9 @@ jobs:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           OWN_RUN: ${{ github.run_id }}
           # Repository variable (Settings > Secrets and variables > Actions > Variables): "human" leaves every certified
-          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). Unset: automatic.
+          # computation for a maintainer, even with a reproducible verdict (Lean proofs are not affected). "checked" merges
+          # only those a trusted checker re-derived from their object (verdict "checked": true, tools/biology_verify.py).
+          # Unset: automatic.
           CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}
         run: |
           set -euo pipefail
@@ -167,6 +169,10 @@ jobs:
                 and str(v.get("author", "")).lower() == pr["user"]["login"].lower())
           sys.exit(0 if ok else 1)
           PY
+            if [ "${CERTIFIED_REVIEW:-}" = checked ] && ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open("verdict/verdict.json"))["checked"] is True else 1)' 2>/dev/null; then
+              echo "only results re-derived by a trusted checker merge here (BIOLOGY_CERTIFIED_REVIEW=checked): left for a maintainer"
+              echo "reproducible, but no trusted checker re-derived it; a maintainer merges it after reading run.py" > decision.txt; exit 0
+            fi
             if [ "${CERTIFIED_REVIEW:-}" = human ]; then
               echo "certified computations are reviewed by a maintainer before merging (BIOLOGY_CERTIFIED_REVIEW=human): left for a maintainer"
               echo "reproducible; certified results are merged by a maintainer after reading run.py" > decision.txt; exit 0

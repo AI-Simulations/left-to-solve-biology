@@ -325,23 +325,30 @@ jobs:
           printf '%s' "$ID" | grep -Eq '^[a-z0-9][a-z0-9-]{4,70}$' && printf '%s' "$AUTHOR" | grep -Eq '^[A-Za-z0-9-]{1,39}$' \
             && { [ -z "$D" ] || printf '%s' "$D" | grep -Eq '^evidence/[a-z0-9-]+/[A-Za-z0-9-]+-[0-9]+$'; } || { echo "::error::bad route outputs"; exit 1; }
           V=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['verify'])" "base/problems/$ID.json")
-          RC=0
+          RC=0; CHECKED=false
           if [ -n "$D" ] && { [ "$V" = certified ] || [ "$V" = reproducible ]; }; then
             T=$(openssl rand -hex 16); echo "::stop-commands::$T"
             RC=0; BIOLOGY_SANDBOX=docker bash base/tools/biology_run.sh "pr/$D" "base/problems/$ID.json" > run.txt 2>&1 || RC=$?
             cat run.txt; echo "::$T::"
             # 3: the run agrees with the claim but the problem has no machine-readable target (needs_review: never merged here)
             case $RC in 0) VERDICT=reproducible;; 1) VERDICT=not_reproduced;; 3) VERDICT=needs_review;; *) VERDICT=error;; esac
+            # A trusted checker on main (tools/checkers/<id>.py) re-derives the number from object.json, without run.py:
+            # 0 verified ("checked": true), 1 the object or the claim fails (not_reproduced), 3 no checker for this problem.
+            if [ "$V" = certified ] && { [ "$RC" = 0 ] || [ "$RC" = 3 ]; }; then
+              VRC=0; python3 -I base/tools/biology_verify.py "pr/$D" "base/problems/$ID.json" > verify.txt 2>&1 || VRC=$?
+              cat verify.txt; cat verify.txt >> run.txt
+              case $VRC in 0) CHECKED=true;; 3) ;; *) VERDICT=not_reproduced;; esac
+            fi
           else
             VERDICT=needs_review
             echo "The $V contract (or a note on its own) is read by people: nothing to re-run." > run.txt
           fi
-          python3 -I - "$HEAD_SHA" "$ID" "$V" "$D" "$AUTHOR" "$VERDICT" > verdict.json <<'PY'
+          python3 -I - "$HEAD_SHA" "$ID" "$V" "$D" "$AUTHOR" "$VERDICT" "$CHECKED" > verdict.json <<'PY'
           import json, sys
-          sha, pid, contract, d, author, verdict = sys.argv[1:7]
+          sha, pid, contract, d, author, verdict, checked = sys.argv[1:8]
           lines = [l for l in open("run.txt", encoding="utf-8", errors="replace").read().splitlines() if l.strip()]
           print(json.dumps({"head_sha": sha, "problem": pid, "contract": contract, "dir": d, "author": author,
-                            "verdict": verdict, "reason": (lines[-1] if lines else "")[:300]}, indent=2))
+                            "verdict": verdict, "checked": checked == "true", "reason": (lines[-1] if lines else "")[:300]}, indent=2))
           PY
           { echo "### Biology check: $V contract, verdict $VERDICT"; echo; sed 's/^/    /' run.txt | head -c 60000; } >> "$GITHUB_STEP_SUMMARY"
           case $VERDICT in reproducible|needs_review) exit 0;; *) exit 1;; esac

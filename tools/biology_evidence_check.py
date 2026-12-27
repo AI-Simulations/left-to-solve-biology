@@ -33,7 +33,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 MAX_TOTAL = 1_000_000
 MAX_FILE = 500_000
 FILES = {
-    "certified": ({"run.py", "claim.json", "README.md"}, set()),
+    "certified": ({"run.py", "claim.json", "README.md"}, {"object.json"}),   # object.json: read by tools/checkers/<id>.py
     "reproducible": ({"run.py", "claim.json", "README.md"}, set()),
     "review": ({"review.md"}, set()),
 }
@@ -155,9 +155,11 @@ def check(files, author, pid, read=None, problem=None, statements_root=ROOT):
         if claim is not None:
             try:
                 if verify == "certified":
-                    if not isinstance(claim, dict) or set(claim) != {"interval"}:
-                        raise biology_claim.Refused('a certified claim is {"interval": ["lo", "hi"]}')
+                    if not isinstance(claim, dict) or "interval" not in claim or set(claim) - {"interval", "cell"}:
+                        raise biology_claim.Refused('a certified claim is {"interval": ["lo", "hi"]}, with "cell": "<record>" where the problem has several')
                     biology_claim.interval(claim["interval"], "claimed")
+                    if "cell" in claim:
+                        biology_claim.cell_of(claim)
                 else:
                     if not isinstance(claim, dict) or "result" not in claim or set(claim) - {"result", "tolerance"}:
                         raise biology_claim.Refused('a reproducible claim is {"result": ..., "tolerance": "1e-9"}')
