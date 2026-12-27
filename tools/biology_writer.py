@@ -292,6 +292,16 @@ class Writer:
         """merged / final / later. A checked or proof ticket that GitHub asks to retry is checked again against a fresh
         main before the next attempt (at most 4 times in this run), never merged on the old checks."""
         if self.on_main(t["what"]):
+            # this very pull request may be what put it there (a merge that answered with an error, then retried or
+            # re-checked): merged, not superseded
+            rc, out, _ = self.gh_run(["api", f"repos/{self.repo}/pulls/{int(t['pr'])}"])
+            try:
+                pr = json.loads(out or b"{}") if rc == 0 else {}
+            except ValueError:
+                pr = {}
+            if pr.get("merged") is True and (pr.get("head") or {}).get("sha") == t["sha"] and (pr.get("base") or {}).get("ref") == self.branch:
+                self.log(f"#{t['pr']}: already merged by this run's earlier attempt")
+                return "merged"
             self.log(f"#{t['pr']}: {t['what']} is already on main (an earlier pull request was first): left as it is")
             self.status(t["sha"], "failure", f"superseded: {t['what']} is already on main (an earlier pull request was first)")
             return "final"
