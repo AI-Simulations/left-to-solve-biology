@@ -116,6 +116,52 @@ ok(pc.against_target({"interval": ["22579", "22579"], "cell": "U(25)"}, ESS)[0] 
    and pc.against_target({"interval": ["22578", "22578"], "cell": "U(25)"}, ESS)[0] == 1, "ESS: U(25) beats the growth bound from 22579 on (22579^24 > 15120^25)")
 ok(22579 ** 24 > 15120 ** 25 >= 22578 ** 24, "ESS: the U(25) threshold is exact")
 
+# --- tanglegram: EXAMPLE trees, checked against a brute force over both trees' layouts
+TG = problem("tanglegram-maximum-crossing-number")
+import random
+sys.path.insert(0, os.path.join(ROOT, "tools", "checkers"))
+import tanglegram_maximum_crossing_number as tgc  # noqa: E402
+def layouts(t):
+    if isinstance(t, int):
+        return [[t]]
+    A, B = layouts(t[0]), layouts(t[1])
+    return [a + b for a in A for b in B] + [b + a for a in A for b in B]
+def brute(L, R):
+    best = None
+    for lo in layouts(L):
+        pl = {x: i for i, x in enumerate(lo)}
+        for ro in layouts(R):
+            pr = {x: i for i, x in enumerate(ro)}
+            c = sum((pl[a] < pl[b]) != (pr[a] < pr[b]) for i, a in enumerate(lo) for b in lo[i + 1:])
+            best = c if best is None else min(best, c)
+    return best
+def rtree(lab):
+    if len(lab) == 1:
+        return lab[0]
+    k = random.randint(1, len(lab) - 1)
+    return [rtree(lab[:k]), rtree(lab[k:])]
+random.seed(7)
+agree = True
+for _ in range(120):
+    n = random.randint(2, 7)
+    lab = list(range(n)); random.shuffle(lab); L = rtree(lab); random.shuffle(lab); R = rtree(lab)
+    agree &= tgc.derive({"L": L, "R": R})[1] == brute(L, R)
+ok(agree, "tanglegram: the checker agrees with a brute force over both trees on 120 random EXAMPLE tanglegrams")
+T4 = {"L": [[0, 1], [2, 3]], "R": [[0, 2], [1, 3]]}   # EXAMPLE: crt 1
+rc, out = verify({"interval": ["1", "1"], "cell": "n=4"}, T4, dict(TG, target={"cells": {"n=4": {"beat": {"lower": "0"}}}}))
+ok(rc == 0 and "the object gives 1 for n=4" in out, "EXAMPLE tanglegram of size 4 with crt 1: verified")
+rc, out = verify({"interval": ["2", "2"], "cell": "n=4"}, T4, dict(TG, target={"cells": {"n=4": {"beat": {"lower": "0"}}}}))
+ok(rc == 1 and "outside the claimed" in out, "EXAMPLE tanglegram: a claimed crt the trees do not have is refused")
+rc, out = verify({"interval": ["1", "1"], "cell": "n=4"}, {"L": [[0, 1], [2, 2]], "R": [[0, 2], [1, 3]]}, TG)
+ok(rc == 1 and "each exactly once" in out, "EXAMPLE tanglegram: a repeated leaf is refused")
+rc, out = verify({"interval": ["1", "1"], "cell": "n=4"}, {"L": [[0, 1, 2], 3], "R": [[0, 2], [1, 3]]}, TG)
+ok(rc == 1 and "exactly two subtrees" in out, "EXAMPLE tanglegram: a non-binary vertex is refused")
+rc, out = verify({"interval": ["1", "1"], "cell": "n=4"}, T4, TG)
+ok(rc == 3, "EXAMPLE tanglegram: n=4 has no listed record: a maintainer (exit 3)")
+ok(biology_check.check(TG, "tanglegram-maximum-crossing-number.json") == [], "tanglegram: its per-cell target is valid")
+ok(pc.against_target({"interval": ["45", "45"], "cell": "n=16"}, TG)[0] == 0 and pc.against_target({"interval": ["57", "57"], "cell": "n=16"}, TG)[0] == 1,
+   "EXAMPLE tanglegram n=16: 45 beats 44; 57 contradicts the upper bound 56")
+
 # --- the cell key in biology_claim.py (what biology_run.sh checks for every certified problem)
 ok(pc.against_target({"interval": ["153", "153"], "cell": "GC(10,6,5)"}, DNA)[0] == 0, "EXAMPLE dna-codes: 153 in GC(10,6,5) establishes the target")
 ok(pc.against_target({"interval": ["152", "152"], "cell": "GC(10,6,5)"}, DNA)[0] == 1, "EXAMPLE dna-codes: 152 in GC(10,6,5) does not")
