@@ -164,11 +164,13 @@ def parse_ticket(artifact, data, repo_id, now, max_age):
     # still has that text (merge below); a ticket without it predates the rule and is validated again
     if kind == "proof" and not (isinstance(t.get("statement"), str) and STMT_RE.fullmatch(t["statement"])):
         return None, "no statement fingerprint"
-    # BIOLOGY_CERTIFIED_REVIEW=checked: the value a trusted checker re-derived, its cell and side (merge below compares it
-    # with main again)
+    # BIOLOGY_CERTIFIED_REVIEW=checked: the value a trusted checker re-derived, its cell and side, and the sha256 of the four
+    # files it was checked with (merge below compares both with main again)
     if "checked" in t:
         c = t["checked"]
-        if not (kind == "evidence" and isinstance(c, dict) and set(c) == {"value", "cell", "side"}
+        if not (kind == "evidence" and isinstance(c, dict) and set(c) == {"value", "cell", "side", "base"}
+                and isinstance(c["base"], dict) and set(c["base"]) == set(biology_verify.base_paths(pid))
+                and all(isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h) for h in c["base"].values())
                 and isinstance(c["value"], str) and re.fullmatch(r"-?[0-9]{1,200}(/[0-9]{1,200})?", c["value"])
                 and (c["cell"] is None or (isinstance(c["cell"], str) and re.fullmatch(r"[A-Za-z0-9_.,=+()-]{1,64}", c["cell"])))
                 and c["side"] in ("lower", "upper", "exact")):
@@ -223,6 +225,11 @@ class Writer:
     def on_main(self, what):
         """Is this proof file or evidence folder already on main (as last fetched)?"""
         return bool(self.git("ls-tree", "--name-only", f"origin/{self.branch}", "--", what).stdout.strip())
+
+    def sha256_on_main(self, path):
+        """sha256 of main's `path` (as last fetched), or None when main has none."""
+        p = subprocess.run(["git", "-C", self.root, "show", f"origin/{self.branch}:{path}"], capture_output=True, timeout=120)
+        return hashlib.sha256(p.stdout).hexdigest() if p.returncode == 0 else None
 
     def statement_on_main(self, pid):
         """sha256 of main's Statements/<id>.lean (as last fetched), or None when main has none."""
@@ -295,6 +302,11 @@ class Writer:
             return "final"
         c = t.get("checked")
         if c:
+            now_base = {p: self.sha256_on_main(p) for p in c["base"]}
+            if now_base != c["base"]:
+                self.log(f"#{t['pr']}: its problem file or checker changed on main since the check: not merged")
+                self.status(t["sha"], "failure", "not merged: checked against an older problem file or checker; re-run the check")
+                return "final"
             try:
                 held = biology_verify.main_claims(self.root, f"origin/{self.branch}", t["id"])
             except biology_verify.MainUnreadable as e:

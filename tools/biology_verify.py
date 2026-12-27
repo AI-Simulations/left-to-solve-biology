@@ -13,8 +13,10 @@ Exit status 0 when verified (check.yml then records "checked": true), 1 when the
 fails its checks, or gives a value outside the claim or another cell), 3 when nothing is checked here and a maintainer
 decides: no checker for the problem, no object.json, a cell with no listed record, a claim without its cell, a claim
 that is not exactly the value the object gives (lo = hi = value), a claim on the side the checker cannot bound (an
-upper bound when its object can only show a lower one, or the reverse), an object larger than the checker takes or past
-its search budget (the checker's Beyond), or a value that does not establish the target (equal to the record, say).
+upper bound when its object can only show a lower one, or the reverse), a claim that would not establish the target even
+if its object were right, an object.json over 500 KB, an object larger than the checker takes or past its search budget
+(the checker's Beyond), a checker that stops on an error, or a value that does not establish the target (equal to the
+record, say). check.yml runs this under a time limit and treats running out of time as 3.
 Invited work is never red here for what the checker cannot decide. Only exit 0 can merge without a maintainer
 (BIOLOGY_CERTIFIED_REVIEW=checked), and then only while the value still beats what main holds (beats_main: when the ticket
 is written and again when the writer merges).
@@ -86,13 +88,17 @@ def claim_sides(claim_lo, claim_hi, t):
     return out
 
 
+def base_paths(pid):
+    """The four files a checked verdict depends on (base_files hashes them)."""
+    return [f"problems/{pid}.json", f"tools/checkers/{pid.replace('-', '_')}.py", "tools/biology_verify.py", "tools/biology_claim.py"]
+
+
 def base_files(root, pid):
     """sha256 of the files a checked verdict depends on, in the tree at `root`: the problem, its checker, this verifier and
     biology_claim.py. automerge.yml accepts a checked verdict only while main still has the same four files."""
     import hashlib
-    paths = [f"problems/{pid}.json", f"tools/checkers/{pid.replace('-', '_')}.py", "tools/biology_verify.py", "tools/biology_claim.py"]
     out = {}
-    for p in paths:
+    for p in base_paths(pid):
         try:
             out[p] = hashlib.sha256(open(os.path.join(root, p), "rb").read()).hexdigest()
         except OSError:
@@ -135,6 +141,15 @@ def verify(folder, problem, out=None):
                 return 3, (f"needs review: {pid}'s checker can only establish a {mod.SIDE} bound (its object shows the quantity is "
                            f"{'at least' if mod.SIDE == 'lower' else 'at most'} its value), and this claim does not beat the "
                            f"{mod.SIDE} record{' (it is ' + other + ' bound or an exact value)' if sides else ''}; a maintainer decides")
+        # and so does any claim that would not establish its target even if the object were right (exact and inside-only
+        # targets included): only a claim that would count is checked against its object
+        if t_here is not None:
+            would = {"interval": [str(clo), str(chi)], **({"cell": ccell} if ccell is not None else {})}
+            code, why = biology_claim.against_target(would, one_side(problem, mod.SIDE))
+            if code != 0:
+                return 3, f"needs review: even if its object is right, this claim does not count here ({why}); a maintainer decides"
+        if not os.path.islink(opath) and os.path.isfile(opath) and os.path.getsize(opath) > MAX_OBJECT:
+            return 3, f"needs review: object.json is larger than {MAX_OBJECT // 1000} KB, more than is checked here; a maintainer decides"
         obj = read_json(opath, f"object.json (the object that {pid}'s checker reads: {mod.OBJECT})")
         beyond = getattr(mod, "Beyond", None)
         try:
@@ -144,7 +159,8 @@ def verify(folder, problem, out=None):
                 return 3, f"needs review: {pid}'s checker does not decide this object ({e}); a maintainer decides"
             if isinstance(e, mod.Refused):
                 raise Refused(f"object.json: {e}")
-            raise
+            # anything else (a checker bug, MemoryError, RecursionError...) decides nothing about the object
+            return 3, f"needs review: {pid}'s checker stopped ({type(e).__name__}) without deciding this object; a maintainer decides"
         value = Fraction(value)
         at = f"{value}{' for ' + cell if cell else ''}"
         if not (clo <= value <= chi):
@@ -207,9 +223,10 @@ def main_claims(root, ref, pid):
 
 def beats_main(value, cell, side, claims):
     """(True, "") when `value` strictly improves every claim main holds for the same cell on its side ("exact": the cell
-    has no result yet), else (False, why). A claim on main without a cell counts for every cell (its cell is unknown)."""
+    has no result yet), else (False, why). A claim on main without a cell counts for every cell (its cell is unknown), and
+    for a result without a cell every claim on main counts."""
     value = Fraction(value)
-    same = [(lo, hi) for c, lo, hi in claims if c == cell or c is None]
+    same = [(lo, hi) for c, lo, hi in claims if cell is None or c is None or c == cell]
     if not same:
         return True, ""
     where = f" for {cell}" if cell else ""
@@ -265,7 +282,10 @@ def main(argv):
     except Exception as e:
         print(f"refused: the problem file is not valid JSON ({e})")
         return 1
-    code, msg = verify(argv[0], problem, out)
+    try:
+        code, msg = verify(argv[0], problem, out)
+    except Exception as e:   # (a bug here is never a red verdict on the contribution)
+        code, msg = 3, f"needs review: the verifier stopped ({type(e).__name__}) without deciding; a maintainer decides"
     print(msg)
     return code
 

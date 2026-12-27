@@ -51,6 +51,9 @@ def derive(o):
     table = o["table"]
     if table not in ("GC", "GCRC"):
         raise Refused('"table" must be "GC" or "GCRC"')
+    n = o.get("n")
+    if isinstance(n, int) and not isinstance(n, bool) and n > MAX_N:
+        raise Beyond(f"n = {n}: this checker takes word lengths up to {MAX_N} (longer: not decided here, a maintainer decides)")
     n = small_int(o, "n", 1, MAX_N)
     d = small_int(o, "d", 1, n)
     w = small_int(o, "w", 0, n)

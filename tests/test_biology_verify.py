@@ -115,7 +115,7 @@ rc, out = verify({"interval": ["9", "9"], "cell": "U(6)"}, o, ESS0)
 ok(rc == 1 and "not an integer or an exact rational" in out, "EXAMPLE ESS: a float entry is refused")
 ok(biology_check.check(ESS, "max-number-of-ess.json") == [], "max-number-of-ess: its per-cell target is valid")
 ok(pc.against_target({"interval": ["22579", "22579"], "cell": "U(25)"}, ESS)[0] == 0
-   and pc.against_target({"interval": ["22578", "22578"], "cell": "U(25)"}, ESS)[0] == 1, "ESS: U(25) beats the growth bound from 22579 on (22579^24 > 15120^25)")
+   and pc.against_target({"interval": ["22578", "22578"], "cell": "U(25)"}, ESS)[0] == 3, "ESS: U(25) beats the growth bound from 22579 on (22579^24 > 15120^25)")
 ok(22579 ** 24 > 15120 ** 25 >= 22578 ** 24, "ESS: the U(25) threshold is exact")
 
 # --- tanglegram: EXAMPLE trees, checked against a brute force over both trees' layouts
@@ -340,11 +340,12 @@ for _ in range(300):
     arcs = [(j, i, s) for (j, i), s in arcs]
     agree &= anc.negative_cycle(n, arcs) == neg_brute(n, arcs)
 ok(agree, "and-net: the 2-colouring test agrees with enumerating every cycle on 300 random signed EXAMPLE digraphs")
-rc, out = verify({"interval": ["1", "1"]}, {"n": 1, "P": [[]], "N": [[0]]}, AN)
+AN1 = dict(AN, target={"known": ["1", "12"], "beat": {"upper": "100"}})   # EXAMPLE record 100: a claim of 1 or 2 would count, so the object is judged
+rc, out = verify({"interval": ["1", "1"]}, {"n": 1, "P": [[]], "N": [[0]]}, AN1)
 ok(rc == 1 and "local negative cycle" in out, "EXAMPLE and-net f(x) = not x: no fixed point but a negative loop: refused")
-rc, out = verify({"interval": ["2", "2"]}, {"n": 2, "P": [[1], []], "N": [[], [0]]}, AN)
+rc, out = verify({"interval": ["2", "2"]}, {"n": 2, "P": [[1], []], "N": [[], [0]]}, AN1)
 ok(rc == 1 and "local negative cycle" in out, "EXAMPLE and-net x0' = x1, x1' = not x0: the negative 2-cycle is found")
-rc, out = verify({"interval": ["1", "1"]}, {"n": 1, "P": [[0]], "N": [[]]}, AN)
+rc, out = verify({"interval": ["1", "1"]}, {"n": 1, "P": [[0]], "N": [[]]}, AN1)
 ok(rc == 1 and "fixed point" in out, "EXAMPLE and-net f(x) = x: a fixed point is refused")
 ok(biology_check.check(AN, "and-net-no-local-negative-cycle-no-fixed-point-min-dimension.json") == [], "and-net: problem file still valid")
 ok("beat" in bv.one_side(AN, "upper")["target"] and bv.one_side(AN, "upper")["target"]["beat"] == {"upper": "12"},
@@ -389,8 +390,8 @@ ok("--out verified.json" in open(os.path.join(ROOT, ".github", "workflows", "che
 
 # --- the cell key in biology_claim.py (what biology_run.sh checks for every certified problem)
 ok(pc.against_target({"interval": ["153", "153"], "cell": "GC(10,6,5)"}, DNA)[0] == 0, "EXAMPLE dna-codes: 153 in GC(10,6,5) establishes the target")
-ok(pc.against_target({"interval": ["152", "152"], "cell": "GC(10,6,5)"}, DNA)[0] == 1, "EXAMPLE dna-codes: 152 in GC(10,6,5) does not")
-ok(pc.against_target({"interval": ["160", "160"], "cell": "GC(8,4,4)"}, DNA)[0] == 1, "EXAMPLE dna-codes: 160 is no record in GC(8,4,4)")
+ok(pc.against_target({"interval": ["152", "152"], "cell": "GC(10,6,5)"}, DNA)[0] == 3, "EXAMPLE dna-codes: 152 in GC(10,6,5) does not (a maintainer decides)")
+ok(pc.against_target({"interval": ["160", "160"], "cell": "GC(8,4,4)"}, DNA)[0] == 3, "EXAMPLE dna-codes: 160 is no record in GC(8,4,4) (a maintainer decides)")
 code, msg = pc.against_target({"interval": ["153", "153"]}, DNA)
 ok(code == 3 and 'add "cell": "<cell>" to claim.json' in msg and "GC(10,6,5)" in msg and "object.json" in msg,
    "EXAMPLE dna-codes: no cell: needs review (not red), with the cell line and object.json to add")
@@ -449,6 +450,32 @@ with tempfile.TemporaryDirectory() as tmp:
     except bv.MainUnreadable:
         raised = True
     ok(raised, "round 3: a failed git read of main is MainUnreadable, never 'nothing on main'")
+
+# --- round 3, review: never red for what is not decided, and no stale or worse merge
+ok(bv.beats_main("7", None, "lower", [("n=4", F(8), F(8))]) == (False, "main already has a result of at least 8"),
+   "round 3: a result without a cell is compared with every claim on main, also those that name a cell")
+with tempfile.TemporaryDirectory() as tmp:
+    big = os.path.join(tmp, "f"); os.makedirs(big)
+    json.dump({"interval": ["2", "2"], "cell": "GC(4,3,2)"}, open(os.path.join(big, "claim.json"), "w"))
+    open(os.path.join(big, "object.json"), "w").write('{"pad": "' + "x" * 600_000 + '"}')
+    rc, out = bv.verify(big, SMALL)
+    ok(rc == 3 and "larger than 500 KB" in out, "round 3: an object.json over 500 KB is exit 3, not red")
+mzcell = next(iter(MZ["target"]["cells"]))
+rc, out = verify({"interval": ["1", "1"], "cell": mzcell}, {"bogus": 1}, MZ)
+ok(rc == 3 and "does not count" in out, "round 3: an exact claim outside the minimizer's inside target goes to a maintainer before its object is read")
+import types
+boom = types.SimpleNamespace(OBJECT="x", SIDE="lower", Refused=type("R", (Exception,), {}), derive=lambda o: 1 // 0)
+real = bv.checker_for
+bv.checker_for = lambda pid: boom
+try:
+    with tempfile.TemporaryDirectory() as d:
+        json.dump({"interval": ["2", "2"], "cell": "GC(4,3,2)"}, open(os.path.join(d, "claim.json"), "w"))
+        json.dump(CODE, open(os.path.join(d, "object.json"), "w"))
+        rc, out = bv.verify(d, SMALL)
+finally:
+    bv.checker_for = real
+ok(rc == 3 and "ZeroDivisionError" in out, "round 3: a checker that stops on an error decides nothing (exit 3), never red")
+
 
 print("all ok" if not FAIL else f"{FAIL} failures")
 sys.exit(1 if FAIL else 0)

@@ -186,7 +186,7 @@ jobs:
           sys.path.insert(0, "tools")
           import biology_verify
           v = json.load(open("verdict/verdict.json", encoding="utf-8"))
-          c = {"value": v["checked_value"], "cell": v["checked_cell"], "side": v["checked_side"]}
+          c = {"value": v["checked_value"], "cell": v["checked_cell"], "side": v["checked_side"], "base": v.get("checked_base")}
           # checked with the files main has now: the problem (its target), its checker, the verifier and biology_claim.py
           base = biology_verify.base_files(".", sys.argv[1])
           if v.get("checked_base") != base or None in base.values():
@@ -198,6 +198,7 @@ jobs:
           ok, why = biology_verify.beats_main(c["value"], c["cell"], c["side"], held)
           if not ok:
               open("why.txt", "w").write(f"superseded: {why}"[:130]); sys.exit(1)
+          # (the ticket carries the four sha256: the writer compares them with main again just before it merges)
           print(json.dumps(c))
           PY
             fi

@@ -33,7 +33,7 @@ def parse(t, n_hint=None):
 
     def walk(x, depth):
         if depth > 200:
-            raise Refused("tree too deep")
+            raise Beyond("tree deeper than 200 (more leaves than this checker takes: not decided here, a maintainer decides)")
         if isinstance(x, int) and not isinstance(x, bool):
             order.append(x)
             return [x]

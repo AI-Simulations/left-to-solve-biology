@@ -205,7 +205,8 @@ def parse_target(t):
 
 def against_target(claim, problem):
     """(code, message) for a certified claim and its problem (base branch): 0 the claim establishes the target,
-    1 it does not (or contradicts what is known), 3 the problem has no machine-readable target (a maintainer decides)."""
+    1 it contradicts the published rigorous bounds, 3 a maintainer decides: the problem has no machine-readable target, or
+    the claim does not establish it or misses the established numerics (never red for that)."""
     try:
         if not isinstance(problem, dict):
             raise Refused("the problem file is not a JSON object")
@@ -233,7 +234,7 @@ def against_target(claim, problem):
             return 1, (f"refused: the claimed [{clo}, {chi}] contradicts the published rigorous bounds "
                        f"[{klo if klo is not None else '-inf'}, {khi if khi is not None else '+inf'}]")
         if est is not None and (chi < est[0] or clo > est[1]):
-            return 1, (f"refused: the claimed [{clo}, {chi}] misses the range [{est[0]}, {est[1]}] that established "
+            return 3, (f"needs review: the claimed [{clo}, {chi}] misses the range [{est[0]}, {est[1]}] that established "
                        "numerics give; a maintainer must look")
         hits = []
         if blo is not None and clo > blo:
@@ -250,7 +251,8 @@ def against_target(claim, problem):
                 want.append(f"hi < {bhi}")
             if inside is not None:
                 want.append(f"{inside[0]} < lo and hi < {inside[1]}")
-            return 1, f"target not established: the claimed [{clo}, {chi}] does not give " + " or ".join(want)
+            return 3, (f"needs review: target not established: the claimed [{clo}, {chi}] does not give " + " or ".join(want)
+                       + "; the run agrees with the claim, a maintainer decides whether it answers the problem")
         return 0, "target established: " + "; ".join(hits)
     except Refused as e:
         return 1, f"refused: {e}"

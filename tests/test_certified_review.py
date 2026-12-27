@@ -99,7 +99,7 @@ for mode, rederived in CASES:
                    "checked: a result checked against an older checker or problem file is not merged; it is re-run"
                    + ("" if not os.path.exists(ticket) else ": ticket written"))
             elif rederived:
-                ok(os.path.exists(ticket) and json.load(open(ticket)).get("checked") == {"value": "7", "cell": None, "side": "lower"},
+                ok(os.path.exists(ticket) and json.load(open(ticket)).get("checked") == {"value": "7", "cell": None, "side": "lower", "base": verdict["checked_base"]},
                    "checked: a re-derived result (with object.json) gets its ticket, carrying the value for the writer"
                    + ("" if os.path.exists(ticket) else ": " + open(os.path.join(work, "decision.txt")).read() + p.stdout[-300:]))
             else:

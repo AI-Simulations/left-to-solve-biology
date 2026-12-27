@@ -54,9 +54,9 @@ ok(rc == 0, "EXAMPLE trivial, no problem file: old two-argument call unchanged (
 rc, out = cli(TRIVIAL_CLAIM, TRIVIAL_OUT, KL)
 ok(rc == 1 and "contradicts the published rigorous bounds" in out, "EXAMPLE trivial on Klarner: refused, contradicts 4.00253 <= lambda")
 rc, out = cli(TRIVIAL_CLAIM, TRIVIAL_OUT, CP)
-ok(rc == 1 and "target not established" in out, "EXAMPLE trivial on contact process: refused, lo = 0 is not > 0.362")
+ok(rc == 3 and "target not established" in out, "EXAMPLE trivial on contact process: lo = 0 is not > 0.362, a maintainer decides (never red)")
 rc, out = cli({"interval": ["1/2", "1/2"]}, TRIVIAL_OUT, CP)
-ok(rc == 1 and "misses the range" in out, "EXAMPLE point 1/2 on contact process: beats 0.362 but excludes the numerics, refused")
+ok(rc == 3 and "misses the range" in out, "EXAMPLE point 1/2 on contact process: beats 0.362 but excludes the numerics, a maintainer must look")
 
 # --- an honest case: an enclosure that improves a bound and agrees with everything known
 HONEST_CLAIM, HONEST_OUT = {"interval": ["4.01", "4.5238"]}, 'progress...\n{"interval": ["4.0105", "4.5238"]}\n'
@@ -65,7 +65,7 @@ ok(rc == 0 and "target established: lower bound 401/100 > 400253/100000" in out,
 rc, out = cli({"interval": ["4.00253", "4.52"]}, '["4.00253", "4.51"]', KL)
 ok(rc == 0 and "upper bound" in out, "EXAMPLE honest Klarner upper bound 4.52 < 4.5238: accepted")
 rc, out = cli({"interval": ["4.00253", "4.5238"]}, '["4.00253", "4.5238"]', KL)
-ok(rc == 1 and "target not established" in out, "EXAMPLE restating the known bounds: not an improvement, refused")
+ok(rc == 3 and "target not established" in out, "EXAMPLE restating the known bounds: not an improvement, a maintainer decides")
 rc, out = cli({"interval": ["0.363", "0.42"]}, '["0.3631", "0.42"]', CP)
 ok(rc == 0, "EXAMPLE honest contact-process bound 0.363 > 0.362 with unknown upper side: accepted")
 rc, out = cli({"interval": ["4.01", "4.6"]}, '["4.01", "4.6"]', KL)
@@ -121,11 +121,11 @@ for pid in ("competitive-lv3-limit-cycles",
 # a claim that beats nothing is refused (exit 1), one that beats the record passes (exit 0)
 AN = problem("and-net-no-local-negative-cycle-no-fixed-point-min-dimension")
 rc, out = cli({"interval": ["6", "12"]}, '["6", "12"]', AN)
-ok(rc == 1, "EXAMPLE and-net: the known range [6, 12] beats nothing")
+ok(rc == 3, "EXAMPLE and-net: the known range [6, 12] beats nothing (a maintainer decides)")
 rc, out = cli({"interval": ["6", "11"]}, '["6", "11"]', AN)
 ok(rc == 0, "EXAMPLE and-net: an 11-dimensional net (d <= 11) beats the upper bound 12")
 MP = problem("mp-distance-number-of-states")
-ok(cli({"interval": ["1", "1"]}, '["1", "1"]', MP)[0] == 1 and cli({"interval": ["2", "2"]}, '["2", "2"]', MP)[0] == 0,
+ok(cli({"interval": ["1", "1"]}, '["1", "1"]', MP)[0] == 3 and cli({"interval": ["2", "2"]}, '["2", "2"]', MP)[0] == 0,
    "EXAMPLE mp-distance: s - k = 1 is the known bound; s - k = 2 is a counterexample (lo > 19/10)")
 MG = problem("mackey-glass-decreasing-local-implies-global")
 ok(cli({"interval": ["0.2", "0.2"]}, '["0.2", "0.2"]', MG)[0] == 1, "EXAMPLE mackey-glass: a value above the known 0.167939 is refused")

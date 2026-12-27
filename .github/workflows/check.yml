@@ -330,16 +330,19 @@ jobs:
             T=$(openssl rand -hex 16); echo "::stop-commands::$T"
             RC=0; BIOLOGY_SANDBOX=docker bash base/tools/biology_run.sh "pr/$D" "base/problems/$ID.json" > run.txt 2>&1 || RC=$?
             cat run.txt; echo "::$T::"
-            # 3: the run agrees with the claim but the problem has no machine-readable target (needs_review: never merged here)
+            # 3: the run agrees with the claim but a maintainer decides whether it answers the problem: no machine-readable
+            # target, or a claim that does not establish it or misses the established numerics (needs_review: never merged here)
             case $RC in 0) VERDICT=reproducible;; 1) VERDICT=not_reproduced;; 3) VERDICT=needs_review;; *) VERDICT=error;; esac
             # A trusted checker on main (tools/checkers/<id>.py) re-derives the number from object.json, without run.py:
             # 0 verified ("checked": true, with the value, cell and side it re-derived), 1 the object or the claim is wrong
             # (not_reproduced), 3 nothing checked here (no checker, no object.json, an unlisted cell, a claim without its cell
             # or not exactly the value): the verdict stays as it was and a maintainer decides.
             if [ "$V" = certified ] && { [ "$RC" = 0 ] || [ "$RC" = 3 ]; }; then
-              VRC=0; python3 -I base/tools/biology_verify.py "pr/$D" "base/problems/$ID.json" --out verified.json > verify.txt 2>&1 || VRC=$?
+              # (10 minutes at most: running out of time decides nothing, so it is 3; only exit 1 is a wrong object or claim)
+              VRC=0; timeout -k 10 600 python3 -I base/tools/biology_verify.py "pr/$D" "base/problems/$ID.json" --out verified.json > verify.txt 2>&1 || VRC=$?
+              [ "$VRC" != 124 ] && [ "$VRC" != 137 ] || echo "needs review: the trusted checker did not finish within 600 s; a maintainer decides" >> verify.txt
               cat verify.txt; cat verify.txt >> run.txt
-              case $VRC in 0) CHECKED=true;; 3) ;; *) VERDICT=not_reproduced;; esac
+              case $VRC in 0) CHECKED=true;; 1) VERDICT=not_reproduced;; *) ;; esac
             fi
           else
             VERDICT=needs_review
