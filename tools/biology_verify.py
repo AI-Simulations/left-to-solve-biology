@@ -138,6 +138,11 @@ def verify(folder, problem, out=None):
         if clo != chi:
             return 3, (f'needs review: the claim [{clo}, {chi}] is not one value; to be checked automatically claim exactly '
                        f'[v, v], the value object.json gives; otherwise a maintainer decides')
+        # a problem with no target left for this checker's side (none at all, like ctln now, or only the other side): nothing
+        # this object could establish, so a maintainer decides and the object is never read
+        if "target" not in one_side(problem, mod.SIDE):
+            return 3, (f"needs review: problems/{pid}.json has no machine-readable target that {pid}'s checker can establish; "
+                       "a maintainer decides")
         # a claim the checker cannot establish on its side goes to a maintainer before its object is even read (a cell
         # without a record, or a claim without a cell, is handled once the object says its cell)
         t_here = target_for(problem, ccell)

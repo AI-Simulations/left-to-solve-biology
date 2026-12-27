@@ -32,7 +32,12 @@ class Beyond(Refused):
     """Not decided here: larger than this checker takes, or past its search budget. A maintainer decides (exit 3, never red)."""
 
 
+LONG_RAT = re.compile(r"-?[0-9]+(/[0-9]+)?")
+
+
 def rat(v, what):
+    if isinstance(v, str) and not RAT.fullmatch(v) and LONG_RAT.fullmatch(v):
+        raise Beyond(f'"{what}" has more than 40 digits: this checker takes at most 40 (not decided here)')
     if isinstance(v, bool) or not isinstance(v, (int, str)) or (isinstance(v, str) and not RAT.fullmatch(v)):
         raise Refused(f'"{what}" must be an exact rational written as "p/q" or an integer')
     try:

@@ -33,8 +33,12 @@ class Beyond(Refused):
 def entry(v):
     if isinstance(v, int) and not isinstance(v, bool) and abs(v) < 10 ** 30:
         return Fraction(v)
+    if isinstance(v, int) and not isinstance(v, bool):
+        raise Beyond(f"matrix entry with {len(str(abs(v)))} digits: this checker takes entries below 10^30 (not decided here)")
     if isinstance(v, str) and len(v) <= 60 and EXACT.fullmatch(v.strip()):
         return Fraction(v.strip())
+    if isinstance(v, str) and EXACT.fullmatch(v.strip()):
+        raise Beyond(f"matrix entry of {len(v)} characters: this checker takes at most 60 (not decided here)")
     raise Refused(f"matrix entry {str(v)[:40]!r} is not an integer or an exact rational string")
 
 

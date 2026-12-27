@@ -284,10 +284,11 @@ cd {maint} && mkdir -p evidence/{CID}/bob-1 && printf 'print(1)\\n' > evidence/{
              41: (art(41, 131), zip_of(ticket(31, D31, CID, "evidence", 131, checked={"value": "1/4", "cell": None, "side": "lower", "base": BASE}))),
              42: (art(42, 132), zip_of(ticket(32, D32, CID, "evidence", 132, checked={"value": "9/10", "cell": None, "side": "lower", "base": dict(BASE, **{bv.base_paths(CID)[1]: "0" * 64})})))}
     gh4 = FakeGH(maint, arts4, prs4)
+    gh4.refuse = {30: ["GraphQL: Base branch was modified. Review and try the merge again."]}   # main moved during the merge
     w4 = bw.Writer(work, "example/biology", REPO_ID, env={"WRITER_QUIET": "60", "WRITER_MAX_DELAY": "300", "WRITER_POLL": "30"},
                    gh=gh4, clock=clock, sleep=clock.sleep, log=logs.append)
     w4.run()
-    ok(w4.merged == [30] and w4.left == [31, 32], f"checked: 1/2 beats main's best 1/4 and is merged; 1/4 then no longer beats main and is left; 9/10 checked with another checker is left (got {w4.merged}, {w4.left})")
+    ok(w4.merged == [30] and w4.left == [31, 32], f"checked: refused once (main moved), checked again against a fresh main and merged in the same run; 1/2 beats main's best 1/4 and is merged; 1/4 then no longer beats main and is left; 9/10 checked with another checker is left (got {w4.merged}, {w4.left})")
     ok(any(c[:1] == ["api"] and any(x.endswith(f"/statuses/{32:040x}") for x in c) and any("older problem file or checker" in x for x in c) for c in gh4.calls),
        "checked: a ticket checked with files main no longer has is not merged, even if its value beats main")
     ok(any(c[:1] == ["api"] and any(x.endswith(f"/statuses/{31:040x}") for x in c) and any("superseded: main already has a result of at least 1/2" in x for x in c) for c in gh4.calls),

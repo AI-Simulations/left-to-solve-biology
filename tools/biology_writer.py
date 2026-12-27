@@ -288,8 +288,9 @@ class Writer:
         if rc:
             self.log(f"could not set the commit status on {sha[:12]}: {err.strip()[:200]}")
 
-    def merge(self, t):
-        """merged / final / later"""
+    def merge(self, t, again=0):
+        """merged / final / later. A checked or proof ticket that GitHub asks to retry is checked again against a fresh
+        main before the next attempt (at most 4 times in this run), never merged on the old checks."""
         if self.on_main(t["what"]):
             self.log(f"#{t['pr']}: {t['what']} is already on main (an earlier pull request was first): left as it is")
             self.status(t["sha"], "failure", f"superseded: {t['what']} is already on main (an earlier pull request was first)")
@@ -350,17 +351,23 @@ class Writer:
                 kind = merge_refusal(text)
                 self.log(f"#{t['pr']}: merge refused ({kind}, attempt {attempt}): {text.strip()[:300]}")
                 if kind == "retry" and (t.get("checked") or t.get("kind") == "proof"):
-                    return "later"   # main may have moved: the next drain fetches it and checks the statement, or the four files
-                    # and the best result, again before any new attempt
+                    # main may have moved: fetch it and run every check above again before the next attempt
+                    if again >= 4:
+                        return "later"
+                    self.sleep(min(60, 4 * 2 ** (again + 1)) + random.uniform(0, 3))
+                    self.fetch()
+                    break
                 if kind == "final":
                     self.status(t["sha"], "failure", "GitHub refused the merge (closed, draft, conflict or pushed since): "
                                 + re.sub(r"\s+", " ", text.strip())[:60])
                 if kind != "retry":
                     return kind
                 self.sleep(min(60, 4 * 2 ** attempt) + random.uniform(0, 3))
-            return "later"
+            else:
+                return "later"
         finally:
             os.remove(body)
+        return self.merge(t, again + 1)   # (outside the try: it writes its own body file)
 
     def drain(self):
         """Merge every ticket. Returns (merged, stop): stop when GitHub asked to come back later."""

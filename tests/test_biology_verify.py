@@ -243,7 +243,9 @@ rc, out = verify({"interval": ["6", "6"]}, GEN, CT6)
 ok(rc == 3, "ctln: re-submitting a 6-neuron counterexample is not progress (6 is known): a maintainer decides, never red")
 ok("target" not in CT, "ctln: no target on main (24 of 24 real claims were refused by it)")
 rc, out = verify({"interval": ["6", "6"]}, GEN, CT)
-ok(rc == 3 and "needs review" in out, "ctln without a target: the object is re-derived, a maintainer decides")
+ok(rc == 3 and "no machine-readable target" in out, "ctln without a target: a maintainer decides, the object is not read")
+rc, out = verify({"interval": ["6", "6"]}, {"not": "an object"}, CT)
+ok(rc == 3, "ctln without a target: even a malformed object is not red (nothing to establish)")
 stub = dict(CT, target={"beat": {"upper": "7"}})
 rc, out = verify({"interval": ["6", "6"]}, GEN, stub)
 ok(rc == 0, "ctln: the same object verifies against a stub record of 7")
@@ -481,6 +483,22 @@ rc, out = verify({"interval": ["2", "2"], "cell": "GC(4,3,2)"}, None, SMALL, raw
 ok(rc == 1 and "not valid JSON" in out, "round 3: an object.json that is not JSON stays red")
 rc, out = verify({"interval": ["2", "2"], "cell": "GC(4,3,2)"}, None, SMALL, raw='{"n": ' + "9" * 5000 + "}")
 ok(rc == 3 and "too long" in out, "round 3: a number of more than 4300 digits in object.json is exit 3, not red")
+import max_number_of_ess as essc, ctln_target_free_clique_smallest_counterexample as ctc
+for bad, mod, name in ((10 ** 30, essc.entry, "ESS entry 10^30"), ("1" * 61, essc.entry, "ESS entry of 61 digits")):
+    try:
+        mod(bad); kind = None
+    except essc.Beyond:
+        kind = "beyond"
+    except essc.Refused:
+        kind = "refused"
+    ok(kind == "beyond", f"round 3: {name} is beyond the checker (exit 3), not red")
+try:
+    ctc.rat("1" * 41, "x"); kind = None
+except ctc.Beyond:
+    kind = "beyond"
+except ctc.Refused:
+    kind = "refused"
+ok(kind == "beyond", "round 3: a ctln rational of more than 40 digits is beyond the checker (exit 3), not red")
 
 
 print("all ok" if not FAIL else f"{FAIL} failures")
