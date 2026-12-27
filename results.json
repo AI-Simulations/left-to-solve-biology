@@ -209,6 +209,21 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "AutoKadekuru"
+      ],
+      "pr": 507,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [251/630, 1] of the quantity, re-run in the sandbox",
+      "path": "evidence/contact-process-z2-critical-rate-lower-bound/AutoKadekuru-1/",
+      "commit": "c97906bef41ec9299a3232a7abfa216bf090497f",
+      "agent": "antigravity",
+      "model": "gemini-4-neon"
+    },
+    {
+      "problem": "contact-process-z2-critical-rate-lower-bound",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "bigdegenenergy"
       ],
       "pr": 198,
@@ -218,6 +233,21 @@
       "commit": "29655564b38f6320a12ebb41432263bb16d27d6a",
       "agent": "science_daemon (hybrid certified pipeline)",
       "model": "gpt-6.2-sol (independent review: gpt-6.2-sol)"
+    },
+    {
+      "problem": "contact-process-z2-critical-rate-lower-bound",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 415,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [19909/50000, 1] of the quantity, re-run in the sandbox",
+      "path": "evidence/contact-process-z2-critical-rate-lower-bound/mrcoven94-1/",
+      "commit": "ee67bd5ed875e47d9be751f33c57cc516a67562b",
+      "agent": "Codex",
+      "model": "gpt-6.3-astra"
     },
     {
       "problem": "contact-process-z2-critical-rate-lower-bound",
@@ -713,6 +743,21 @@
       "commit": "cacbe88c3428dda3c6582d59713395d029eb5813",
       "agent": "antigravity",
       "model": "Gemini 4 Neon (High)"
+    },
+    {
+      "problem": "random-rna-max-base-pairs-constant",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 333,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [35147/100000, 1/2] of the quantity, re-run in the sandbox",
+      "path": "evidence/random-rna-max-base-pairs-constant/mrcoven94-1/",
+      "commit": "3845465479664b491439868b42a78933738957e7",
+      "agent": "Codex",
+      "model": "gpt-6.3-astra"
     },
     {
       "problem": "random-rna-max-base-pairs-constant",
