@@ -3,7 +3,7 @@
 # result, match (yes when the program's output still establishes its claim.json). Started by hand (workflow_dispatch);
 # reads main only, saves no cache, uses no secret, and changes nothing in the repository. The table is the job summary
 # and the artifact rerun-evidence-table (rerun.tsv). One job, folder after folder (no fan-out, at most 40 minutes): no folder
-# is started after 28 minutes, and those left are listed as "not run (time budget)"; start the workflow again with
+# is started after 25 minutes, and those left are listed as "not run (time budget)"; start the workflow again with
 # "skip" set to the number of folders already run (the table's folders are in the same sorted order).
 name: rerun-evidence
 on:
@@ -32,7 +32,7 @@ jobs:
         run: |
           set -uo pipefail
           [[ "$SKIP" =~ ^[0-9]{1,3}$ ]] || { echo "::error::skip must be a number"; exit 1; }
-          START=$(date +%s); BUDGET=$((28 * 60)); I=0
+          START=$(date +%s); BUDGET=$((25 * 60)); I=0
           bash tools/biology_run.sh --build-image > /dev/null || { echo "::error::could not build the sandbox image"; exit 1; }
           printf 'folder\tclaim\tre-run result\tmatch\n' > rerun.tsv
           for D in evidence/*/*/; do
@@ -61,7 +61,8 @@ jobs:
           done
           { echo "### Re-run of merged evidence: $(($(wc -l < rerun.tsv) - 1)) folders, $(cut -f4 rerun.tsv | grep -cx yes || true) match"
             echo; echo '| folder | claim | re-run result | match |'; echo '|---|---|---|---|'
-            tail -n +2 rerun.tsv | sed 's/|/\\|/g; s/\t/ | /g; s/^/| /; s/$/ |/'; } >> "$GITHUB_STEP_SUMMARY"
+            # every cell as plain text: HTML entities for & < > ` | and \ (a program's output line can hold any of them)
+            tail -n +2 rerun.tsv | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/`/\&#96;/g; s/|/\&#124;/g; s/\\/\&#92;/g; s/\t/ | /g; s/^/| /; s/$/ |/'; } >> "$GITHUB_STEP_SUMMARY"
           cat rerun.tsv
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2 (the v4 tag on 9 Dec 2026)
         if: always() && hashFiles('rerun.tsv') != ''
