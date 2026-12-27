@@ -44,6 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import biology_lease  # noqa: E402
 import biology_results  # noqa: E402
+import biology_verify  # noqa: E402  (a checked result merges only while it beats main: beats_main)
 
 TICKET = "merge-ticket"
 ID = r"[a-z0-9][a-z0-9-]{2,99}"
@@ -163,6 +164,15 @@ def parse_ticket(artifact, data, repo_id, now, max_age):
     # still has that text (merge below); a ticket without it predates the rule and is validated again
     if kind == "proof" and not (isinstance(t.get("statement"), str) and STMT_RE.fullmatch(t["statement"])):
         return None, "no statement fingerprint"
+    # BIOLOGY_CERTIFIED_REVIEW=checked: the value a trusted checker re-derived, its cell and side (merge below compares it
+    # with main again)
+    if "checked" in t:
+        c = t["checked"]
+        if not (kind == "evidence" and isinstance(c, dict) and set(c) == {"value", "cell", "side"}
+                and isinstance(c["value"], str) and re.fullmatch(r"-?[0-9]{1,200}(/[0-9]{1,200})?", c["value"])
+                and (c["cell"] is None or (isinstance(c["cell"], str) and re.fullmatch(r"[A-Za-z0-9_.,=+()-]{1,64}", c["cell"])))
+                and c["side"] in ("lower", "upper", "exact")):
+            return None, "bad checked value"
     body = t.get("body")
     if not isinstance(body, str) or len(body) > 2000 or not all(BODY_LINE_RE.fullmatch(l) for l in body.splitlines()):
         return None, "bad body"
@@ -283,6 +293,14 @@ class Writer:
             self.log(f"#{t['pr']}: Statements/{pid}.lean changed since the check: not merged")
             self.status(t["sha"], "failure", f"not merged: Statements/{pid}.lean changed since the check; re-run the check")
             return "final"
+        c = t.get("checked")
+        if c:
+            ok, why = biology_verify.beats_main(c["value"], c["cell"], c["side"],
+                                                biology_verify.main_claims(self.root, f"origin/{self.branch}", t["id"]))
+            if not ok:
+                self.log(f"#{t['pr']}: {why}: not merged")
+                self.status(t["sha"], "failure", f"superseded: {why}")
+                return "final"
         # The pull request as it is now: still open, still at the validated head and still against main. --match-head-commit
         # covers the head only; an author can retarget a pull request to another branch after its validation (any branch
         # of this repository: desk-index, a maintainer's work branch), and `gh pr merge` would merge it there.

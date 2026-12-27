@@ -218,9 +218,11 @@ def against_target(claim, problem):
             c = cell_of(claim)
             names = sorted(cells)
             if c is None:
-                return 1, ("refused: this problem has one record per cell, so the claim must say which one. Add this line to "
-                           f'claim.json: "cell": "<cell>", with <cell> one of {", ".join(names)} (e.g. '
-                           f'{{"interval": ["{clo}", "{chi}"], "cell": "{names[0]}"}})')
+                # not red: work sent before cells existed is a maintainer's call, with what to add to be checked
+                return 3, ("needs review: this problem has one record per cell, and the claim does not say which one. To be "
+                           f'checked automatically, add "cell": "<cell>" to claim.json, with <cell> one of {", ".join(names)} '
+                           f'(e.g. {{"interval": ["{clo}", "{chi}"], "cell": "{names[0]}"}}), and object.json, the object '
+                           "itself (its format is in the problem's quantity); otherwise a maintainer decides")
             if c not in cells:
                 return 3, (f"needs review: cell {c} has no machine-readable target in problems/{problem.get('id', '?')}.json "
                            f"(listed: {', '.join(names)}); a maintainer decides")

@@ -113,7 +113,8 @@ for pid in ("cubic-kolmogorov-hilbert-number", "planar-mass-action-hilbert-numbe
             "transposition-diameter-s18", "and-net-no-local-negative-cycle-no-fixed-point-min-dimension",
             "mackey-glass-decreasing-local-implies-global", "unknotting-number-10-crossing-knots"):
     ok(biology_check.check(problem(pid), f"{pid}.json") == [] and "target" in problem(pid), f"{pid}: has a valid target")
-for pid in ("competitive-lv3-limit-cycles", "ctln-target-free-clique-smallest-counterexample",
+# (ctln has a target again with its trusted checker, upper bound only: known [5, 6], beat upper 6; tests/test_biology_verify.py)
+for pid in ("competitive-lv3-limit-cycles",
             "feliu-helmer-one-reversible-reaction-three-steady-states", "sirs-nonmonotone-saturated-incidence-four-limit-cycles",
             "wilhelm-heinrich-oscillator-unique-limit-cycle", "sirs-power-incidence-hopf-cyclicity-six"):
     ok("target" not in problem(pid), f"{pid}: no target (a maintainer decides)")

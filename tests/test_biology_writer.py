@@ -266,6 +266,25 @@ cd {maint} && mkdir -p evidence/{CID}/bob-1 && printf 'print(1)\\n' > evidence/{
     ok(git(origin, "rev-list", "--count", "main").strip() == git(maint, "rev-list", "--count", "main").strip()
        and git(origin, "rev-list", "--merges", "--count", "main").strip() == "0", "history linear, nothing rewritten")
 
+    # BIOLOGY_CERTIFIED_REVIEW=checked: a ticket carries the value its checker re-derived; the writer merges it only while it
+    # still beats what main holds (main has lower ends 1/4, 0 and 0 for this problem by now)
+    D30, D31 = f"evidence/{CID}/dave-1", f"evidence/{CID}/erin-1"
+    files = lambda d, lo: {f"{d}/run.py": "print(1)\n", f"{d}/claim.json": json.dumps({"interval": [lo, lo]}), f"{d}/README.md": README}
+    prs4 = {30: files(D30, "1/2"), 31: files(D31, "1/4")}
+    arts4 = {40: (art(40, 130), zip_of(ticket(30, D30, CID, "evidence", 130, checked={"value": "1/2", "cell": None, "side": "lower"}))),
+             41: (art(41, 131), zip_of(ticket(31, D31, CID, "evidence", 131, checked={"value": "1/4", "cell": None, "side": "lower"})))}
+    gh4 = FakeGH(maint, arts4, prs4)
+    w4 = bw.Writer(work, "example/biology", REPO_ID, env={"WRITER_QUIET": "60", "WRITER_MAX_DELAY": "300", "WRITER_POLL": "30"},
+                   gh=gh4, clock=clock, sleep=clock.sleep, log=logs.append)
+    w4.run()
+    ok(w4.merged == [30] and w4.left == [31], f"checked: 1/2 beats main's best 1/4 and is merged; 1/4 then no longer beats main and is left (got {w4.merged}, {w4.left})")
+    ok(any(c[:1] == ["api"] and any(x.endswith(f"/statuses/{31:040x}") for x in c) and any("superseded: main already has a result of at least 1/2" in x for x in c) for c in gh4.calls),
+       "checked: its author is told main already has a better result (commit status, main as merged a moment ago)")
+    ok(bw.parse_ticket(art(1, 77), zip_of(ticket(5, D, CID, "evidence", 77, checked={"value": "1.5", "cell": None, "side": "lower"})), REPO_ID, NOW, 3600)[1] == "bad checked value"
+       and bw.parse_ticket(art(1, 77), zip_of(ticket(5, D, CID, "evidence", 77, checked={"value": "3/2", "cell": "n=4", "side": "sideways"})), REPO_ID, NOW, 3600)[1] == "bad checked value"
+       and bw.parse_ticket(art(1, 77), zip_of(ticket(5, D, CID, "evidence", 77, checked={"value": "3/2", "cell": "n=4", "side": "lower"})), REPO_ID, NOW, 3600)[0] is not None,
+       "checked: the ticket's value, cell and side are whitelisted")
+
     # outside GitHub Actions, the command refuses to run without --root (it resets a checkout)
     r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "biology_writer.py")], capture_output=True, text=True,
                        env={k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"})
