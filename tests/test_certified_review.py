@@ -45,6 +45,8 @@ a = sys.argv[1:]
 fx = os.environ["FIXTURES"]
 if a[:1] == ["api"] and any(x.endswith("/files") for x in a):
     print(open(os.path.join(fx, "files.tsv")).read(), end="")
+elif a[:1] == ["api"] and any("/issues/12/events" in x for x in a):
+    print(open(os.path.join(fx, "moved.txt")).read(), end="")
 elif a[:1] == ["api"] and "/pulls/" in a[1]:
     print(open(os.path.join(fx, "pr.json")).read())
 elif a[:2] == ["run", "download"]:
@@ -57,7 +59,9 @@ else:
 
 script = step_script("Validate a proof or a reproducible certified computation")
 ok('CERTIFIED_REVIEW: ${{ vars.BIOLOGY_CERTIFIED_REVIEW }}' in open(WF, encoding="utf-8").read(), "the switch is a repository variable")
-for mode in ("", "human", "automatic", "Human", "humans", "automatc", " "):
+# ("moved": the switch unset, on a pull request that once asked for another base branch)
+for mode in ("", "human", "automatic", "Human", "humans", "automatc", " ", "moved"):
+    moved, mode = mode == "moved", "" if mode == "moved" else mode
     with tempfile.TemporaryDirectory() as tmp:
         work, fx, bin_ = (os.path.join(tmp, x) for x in ("work", "fx", "bin"))
         for d in (work, fx, bin_):
@@ -70,6 +74,7 @@ for mode in ("", "human", "automatic", "Human", "humans", "automatc", " "):
         json.dump({"state": "open", "draft": False, "head": {"sha": SHA}, "base": {"ref": "main", "repo": {"default_branch": "main"}},
                    "changed_files": 3, "user": {"login": "alice"}, "title": f"Biology result: {CID}", "body": "EXAMPLE"},
                   open(os.path.join(fx, "pr.json"), "w"))
+        open(os.path.join(fx, "moved.txt"), "w").write("40912777372\n" if moved else "")
         open(os.path.join(fx, "files.tsv"), "w").write("".join(f"added\t{D}/{f}\t\n" for f in ("run.py", "claim.json", "README.md")))
         json.dump({"head_sha": SHA, "problem": CID, "contract": "certified", "dir": D, "author": "alice", "verdict": "reproducible"},
                   open(os.path.join(fx, "verdict.json"), "w"))
@@ -83,7 +88,10 @@ for mode in ("", "human", "automatic", "Human", "humans", "automatc", " "):
         p = subprocess.run(["bash", "-c", script], cwd=work, env=env, capture_output=True, text=True)
         ok(p.returncode == 0, f"decide runs (switch {mode!r})" + ("" if p.returncode == 0 else f": {(p.stdout + p.stderr)[-400:]}"))
         ticket = os.path.join(work, "ticket", "ticket.json")
-        if mode not in ("", "automatic"):   # "human", and any unknown value (a typo) fails closed
+        if moved:
+            ok(not os.path.exists(ticket) and "ticket=1" not in open(out).read(), "a pull request whose base branch changed: no merge ticket")
+            ok("base branch" in open(os.path.join(work, "decision.txt")).read(), "a pull request whose base branch changed: the commit status says so")
+        elif mode not in ("", "automatic"):   # "human", and any unknown value (a typo) fails closed
             ok(not os.path.exists(ticket) and "ticket=1" not in open(out).read(), f"switch {mode!r}: no merge ticket for a certified computation")
             ok("maintainer" in open(os.path.join(work, "decision.txt")).read(), f"switch {mode!r}: the commit status says a maintainer merges it")
             if mode != "human":
