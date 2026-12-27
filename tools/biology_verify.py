@@ -40,6 +40,10 @@ class Refused(Exception):
     pass
 
 
+class TooDeep(Exception):
+    """An input that is not read here (nested too deeply): exit 3, never red."""
+
+
 def checker_for(pid):
     p = os.path.join(HERE, "checkers", pid.replace("-", "_") + ".py")
     if not ID_RE.fullmatch(pid) or not os.path.isfile(p):
@@ -59,8 +63,10 @@ def read_json(path, what):
         return json.load(open(path, encoding="utf-8"), parse_constant=biology_claim.no_constant)
     except biology_claim.Refused as e:
         raise Refused(f"{what}: {e}")
-    except Exception as e:
+    except (ValueError, UnicodeDecodeError) as e:   # (json.JSONDecodeError is a ValueError)
         raise Refused(f"{what} is not valid JSON ({e})")
+    except (RecursionError, MemoryError) as e:   # valid JSON nested deeper than Python reads here: not decided
+        raise TooDeep(f"{what} is nested too deeply to read here ({type(e).__name__})")
 
 
 def target_for(problem, cell):
@@ -185,6 +191,8 @@ def verify(folder, problem, out=None):
             with open(out, "w", encoding="utf-8") as f:
                 json.dump({"value": str(value), "cell": cell, "side": mod.SIDE, "base": base_files(os.path.dirname(HERE), pid)}, f)
         return 0, f"checker ({pid}): the object gives {at}; {msg}"
+    except TooDeep as e:
+        return 3, f"needs review: {e}; a maintainer decides"
     except (Refused, biology_claim.Refused) as e:
         return 1, f"refused: {e}"
 

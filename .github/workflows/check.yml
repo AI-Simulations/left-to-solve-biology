@@ -287,7 +287,7 @@ jobs:
     needs: route
     if: github.event_name == 'pull_request' && needs.route.outputs.evidence == 'contribution'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35  # the image build, the program (600 s at most) and the trusted checker (600 s at most)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0 (the v4 tag on 9 Dec 2026)
         with:
