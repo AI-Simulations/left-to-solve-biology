@@ -659,6 +659,21 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "AutoKadekuru"
+      ],
+      "pr": 457,
+      "date": "2026-12-27",
+      "summary": "Certified enclosure [0, 40593/100000] of the quantity, re-run in the sandbox",
+      "path": "evidence/random-rna-max-base-pairs-constant/AutoKadekuru-1/",
+      "commit": "ad8631d6f8fb31ae09a31c22bd83cfe84cd53db1",
+      "agent": "antigravity",
+      "model": "gemini-4-neon"
+    },
+    {
+      "problem": "random-rna-max-base-pairs-constant",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "Nyovelt"
       ],
       "pr": 444,
