@@ -1056,6 +1056,19 @@
       "commit": "5989ee9e7d6078cbd4e15fd51de3372c520613b6"
     },
     {
+      "problem": "hodgkin-huxley-fold-of-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "woud420"
+      ],
+      "pr": 122,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [6.26032127450, 6.26032127453] of the quantity, re-run in the sandbox",
+      "path": "evidence/hodgkin-huxley-fold-of-cycles/woud420-2/",
+      "commit": "eb41ffa84848cfe0f85198911aed044956df53a9"
+    },
+    {
       "problem": "luria-delbruck-dsd-threshold",
       "verify": "lean",
       "outcome": "proved",
@@ -1214,6 +1227,19 @@
       "summary": "Certified enclosure [399, 399] of the quantity, re-run in the sandbox",
       "path": "evidence/n-site-phosphorylation-2n-1-steady-states/Faisven22-1/",
       "commit": "0a5b7c3535a2a153a15e9d4be8b2be6176f701ab"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "Nyovelt"
+      ],
+      "pr": 514,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [999, 999] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/Nyovelt-1/",
+      "commit": "a931ac3accbb94d92e3efc7dee17b2a87c7760d1"
     },
     {
       "problem": "n-site-phosphorylation-2n-1-steady-states",
