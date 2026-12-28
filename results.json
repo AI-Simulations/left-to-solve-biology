@@ -1138,6 +1138,32 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "TheBeems"
+      ],
+      "pr": 329,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [836, 836] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/TheBeems-4/",
+      "commit": "9945c4168615e9aea2a3c312b47dc491c9090c69"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "TheBeems"
+      ],
+      "pr": 335,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [102, 102] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/TheBeems-5/",
+      "commit": "22be9e9d4fbe23f4854ff7438f9dcd67083a91a9"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "jaykobdetar"
       ],
       "pr": 52,
@@ -1145,6 +1171,34 @@
       "summary": "Certified enclosure [78, 78] of the quantity, re-run in the sandbox",
       "path": "evidence/tanglegram-maximum-crossing-number/jaykobdetar-3/",
       "commit": "9a46fb3714e7d7bc3eb4fc6afe4c3e7d572deaa3"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "lucasfreund2-cmd"
+      ],
+      "pr": 374,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [839, 839] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/lucasfreund2-cmd-1/",
+      "commit": "ce1cd7d994eaa4f91bfdcdd9235d709e3ba2ee4d"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sturdy4days"
+      ],
+      "pr": 544,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [329, 329] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/sturdy4days-18/",
+      "commit": "f6e7f385f6892f861117858fe9736d99332515a8",
+      "agent": "Codex",
+      "model": "gpt-6.3-astra"
     }
   ]
 }
