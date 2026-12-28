@@ -818,6 +818,881 @@
       "commit": "db8a119e4ca635a7914628f9521d59529830bed9",
       "agent": "antigravity",
       "model": "antigravity-operator"
+    },
+    {
+      "problem": "and-net-attractive-cycle-local-negative-cycle",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "jaykobdetar"
+      ],
+      "pr": 56,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [0, 0] of the quantity, re-run in the sandbox",
+      "path": "evidence/and-net-attractive-cycle-local-negative-cycle/jaykobdetar-1/",
+      "commit": "831375d9b6d864f67f53c8ec6d97f93eb6bc982c"
+    },
+    {
+      "problem": "bd-reducers-of-fixation-exist",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 17,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1, 1] of the quantity, re-run in the sandbox",
+      "path": "evidence/bd-reducers-of-fixation-exist/sobrien032-1/",
+      "commit": "64c66f2328d09f7122f46cd232efceb4d50c754a"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "chambersmason"
+      ],
+      "pr": 60,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [168, 1024] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/chambersmason-1/",
+      "commit": "0e08e2f7ff2f195f0ce383c952f2f94e3ffff50f"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 475,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [19, 19] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/mrcoven94-2/",
+      "commit": "7ef76436c6c8e86cbda1f4d41bfc8e31bb5dbfdd"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 579,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [24, 28] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/mrcoven94-4/",
+      "commit": "33916a16d4d9b141065cb7c98e0a7794a8cae181"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 581,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [12, 14] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/mrcoven94-5/",
+      "commit": "b6bd821703742f7c872fc5f7d775e2170e306bd7"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 583,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [72, 300] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/mrcoven94-6/",
+      "commit": "8a21650f5fc3865ca37197dc01125272ff98cb1b"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 595,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1840, 19849] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/mrcoven94-7/",
+      "commit": "adaf510c84e67b53fb855e87ded374aaacfd783e"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 598,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [25740, 223419] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/mrcoven94-8/",
+      "commit": "231db60469b5e808b42eef1881d51e44120511d1"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 609,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [36322, 689411] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/mrcoven94-9/",
+      "commit": "51c655ab0657daadf1a440e51762bb38f464fb5c"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "pankajarm"
+      ],
+      "pr": 302,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [172, 1024] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/pankajarm-1/",
+      "commit": "b020cd7fdc3da00f27983d9be06a016450b9e48f"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 98,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [288, 288] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/sobrien032-1/",
+      "commit": "7e37bc13f34182935f23024204be96c596b21e7b"
+    },
+    {
+      "problem": "dna-edit-distance-codes-short",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "lubensky"
+      ],
+      "pr": 1223,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [376, 376] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-edit-distance-codes-short/lubensky-6/",
+      "commit": "750179e60deec8ea418e404f2adbb40acd442286"
+    },
+    {
+      "problem": "dna-edit-distance-codes-short",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 459,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [120, 172] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-edit-distance-codes-short/mrcoven94-1/",
+      "commit": "87e088ac2b48a77235a7ea6aed1bcd2c36676e78"
+    },
+    {
+      "problem": "dna-edit-distance-codes-short",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 470,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [120, 171] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-edit-distance-codes-short/mrcoven94-2/",
+      "commit": "f3627e60856aa10c17b543fe930b518c78b8fa19"
+    },
+    {
+      "problem": "dna-edit-distance-codes-short",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "xor2k"
+      ],
+      "pr": 510,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [368, 368] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-edit-distance-codes-short/xor2k-1/",
+      "commit": "034ef670512e864590328aa7c463f2d6d067137f"
+    },
+    {
+      "problem": "ell-graph-suppressors-moran-bd",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 433,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [200, 200] of the quantity, re-run in the sandbox",
+      "path": "evidence/ell-graph-suppressors-moran-bd/mrcoven94-1/",
+      "commit": "268d7605c84177bebe30d1c2a337d942b56dbf7d"
+    },
+    {
+      "problem": "ell-graph-suppressors-moran-bd",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mt211211"
+      ],
+      "pr": 162,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [40, 40] of the quantity, re-run in the sandbox",
+      "path": "evidence/ell-graph-suppressors-moran-bd/mt211211-1/",
+      "commit": "381cae22b991a56c458c128304fbc1298ec97309"
+    },
+    {
+      "problem": "glucose-insulin-sdm-global-stability",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "raidwaleed"
+      ],
+      "pr": 1400,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/glucose-insulin-sdm-global-stability.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/glucose-insulin-sdm-global-stability.lean",
+      "commit": "8382d0f2bb209dfd3783f5b6993db2880d2f26da",
+      "agent": "antigravity",
+      "model": "gemini-4-neon-high"
+    },
+    {
+      "problem": "hodgkin-huxley-fold-of-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "AkiRA-COM-FP"
+      ],
+      "pr": 176,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [626032127451372257217447626552849356827…, 626032127451372257217447626552849356828…] of the quantity, re-run in the sandbox",
+      "path": "evidence/hodgkin-huxley-fold-of-cycles/AkiRA-COM-FP-1/",
+      "commit": "b938c32bd9113f70695e7a7d85c76ddbaabb6594"
+    },
+    {
+      "problem": "hodgkin-huxley-fold-of-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "gmarisi"
+      ],
+      "pr": 379,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [6.2603212745137225721744762655284935682…, 6.2603212745137225721744762655284935682…] of the quantity, re-run in the sandbox",
+      "path": "evidence/hodgkin-huxley-fold-of-cycles/gmarisi-1/",
+      "commit": "d413810c26cf3c487a85ef28989c4dde47a7d1b0"
+    },
+    {
+      "problem": "hodgkin-huxley-fold-of-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "leandromusser"
+      ],
+      "pr": 116,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [6.2603212744, 6.2603212746] of the quantity, re-run in the sandbox",
+      "path": "evidence/hodgkin-huxley-fold-of-cycles/leandromusser-1/",
+      "commit": "5989ee9e7d6078cbd4e15fd51de3372c520613b6"
+    },
+    {
+      "problem": "hodgkin-huxley-fold-of-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "woud420"
+      ],
+      "pr": 122,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [6.26032127450, 6.26032127453] of the quantity, re-run in the sandbox",
+      "path": "evidence/hodgkin-huxley-fold-of-cycles/woud420-2/",
+      "commit": "eb41ffa84848cfe0f85198911aed044956df53a9"
+    },
+    {
+      "problem": "leslie-holling-iii-limit-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "0thomas"
+      ],
+      "pr": 403,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [5, 5] of the quantity, re-run in the sandbox",
+      "path": "evidence/leslie-holling-iii-limit-cycles/0thomas-1/",
+      "commit": "d60fbfbc1552900baecb101f2bdf030f1b0d2ac6"
+    },
+    {
+      "problem": "luria-delbruck-dsd-threshold",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "raidwaleed"
+      ],
+      "pr": 1401,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/luria-delbruck-dsd-threshold.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/luria-delbruck-dsd-threshold.lean",
+      "commit": "01e21881303583dc9befda68dd2e0e2201e548e4",
+      "agent": "antigravity",
+      "model": "gemini-4-neon-high"
+    },
+    {
+      "problem": "max-number-of-ess",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "jaykobdetar"
+      ],
+      "pr": 53,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1.49704187012, 1.49704187013] of the quantity, re-run in the sandbox",
+      "path": "evidence/max-number-of-ess/jaykobdetar-1/",
+      "commit": "e0eec708ee220c5b3ef26bc3ace93f0b64ff02a4"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "bjquinn"
+      ],
+      "pr": 518,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1010580545/8589934592, 1] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/bjquinn-2/",
+      "commit": "8d5f29a47f190758dbc73b2b8643362265f19d8a"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 477,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [573658240579/4398046511104, 573658240579/4398046511104] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/mrcoven94-2/",
+      "commit": "a4b32a80340235dbf20b56252bc797d92947de99"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 41,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [10923/32768, 10923/32768] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-2/",
+      "commit": "723c9cfc9493647c8e30f86460e24c136fbdfe7d"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 44,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [209717/524288, 209717/524288] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-3/",
+      "commit": "0d89d52661634f42dec5d534edb50efc53e02b33"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 45,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [35747/131072, 35747/131072] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-4/",
+      "commit": "596c1b444bb313a1225442438420ebe141895bcc"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 46,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1935833/8388608, 1935833/8388608] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-5/",
+      "commit": "331790a192cf4e0e551e1af5a9203b14621e7e19"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 83,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [806597/2097152, 806597/2097152] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-6/",
+      "commit": "bf7fc5ce5f40246c38039771e9daede5f1535e50"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 84,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [5162221/16777216, 5162221/16777216] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-7/",
+      "commit": "c6a29ae1924cf82af6df88107e2f65c585cd7b15"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 107,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [26843547/134217728, 26843547/134217728] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-8/",
+      "commit": "0c42951e8b90380ea270cbf111d2cd84c48933ac"
+    },
+    {
+      "problem": "multitype-final-size-detailed-balance-k3",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "raidwaleed"
+      ],
+      "pr": 1402,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/multitype-final-size-detailed-balance-k3.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/multitype-final-size-detailed-balance-k3.lean",
+      "commit": "d9c69a2e34cb72aa09a1b9ecfe55471b10708182",
+      "agent": "antigravity",
+      "model": "gemini-4-neon-high"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "Faisven22"
+      ],
+      "pr": 495,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [399, 399] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/Faisven22-1/",
+      "commit": "0a5b7c3535a2a153a15e9d4be8b2be6176f701ab"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "Nyovelt"
+      ],
+      "pr": 514,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [999, 999] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/Nyovelt-1/",
+      "commit": "a931ac3accbb94d92e3efc7dee17b2a87c7760d1"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "andreasfp96-stack"
+      ],
+      "pr": 65,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [9, 9] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/andreasfp96-stack-1/",
+      "commit": "4b50bf57e91946afe7335e1f9b3d178b4b1f5735"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "dr-jun"
+      ],
+      "pr": 255,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [199, 199] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/dr-jun-1/",
+      "commit": "f7151bf38e68cfe4138c5d133f34c2e2d45be45f"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 571,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [19999999, 19999999] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/mrcoven94-1/",
+      "commit": "ab35e3e8b28eb668cd662e3046a067f2db7477d0"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 106,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [27, 27] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-10/",
+      "commit": "0fcb5995814acb9755b3bdc324354f645969a939"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 72,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [11, 11] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-2/",
+      "commit": "2d58c45078a098a20a28cb7ae298cf4fb9e04d06"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 73,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [13, 13] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-3/",
+      "commit": "99f0678d37afe2ab97e2af7bdd8999a0ac7cced6"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 86,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [15, 15] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-4/",
+      "commit": "793dfe8788bfe71d4e01693c57a7179951d4dd4e"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 87,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [17, 17] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-5/",
+      "commit": "5b023c61e16f67f502da25d2d48d3bfc344bdb9a"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 88,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [19, 19] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-6/",
+      "commit": "6ef3e9982f83cb3a4915d8990666e85fdfc63bda"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 103,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [21, 21] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-7/",
+      "commit": "b4b6095b940af31105cf707c9741a9c3be10c6bc"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 104,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [23, 23] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-8/",
+      "commit": "c22ae38096d60d14264b57d034a862fbc9afa899"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 105,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [25, 25] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-9/",
+      "commit": "0c508bfd6357e24e29b3e3342aff04d9ce3f50e8"
+    },
+    {
+      "problem": "nimfa-sis-decay-complete-graph-bound",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "raidwaleed"
+      ],
+      "pr": 1403,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/nimfa-sis-decay-complete-graph-bound.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/nimfa-sis-decay-complete-graph-bound.lean",
+      "commit": "910d3b66280ba9fd29e37f8e48d139cac8379ed1",
+      "agent": "antigravity",
+      "model": "gemini-4-neon-high"
+    },
+    {
+      "problem": "nk-model-uniform-local-maxima-growth-constant",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "jaykobdetar"
+      ],
+      "pr": 34,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1556089/2500000, 1244873/2000000] of the quantity, re-run in the sandbox",
+      "path": "evidence/nk-model-uniform-local-maxima-growth-constant/jaykobdetar-2/",
+      "commit": "c426cfd04fc332242dc6d31735e5d8e70a1d1c1b"
+    },
+    {
+      "problem": "perfect-phylogeny-local-obstructions-four-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "flevmas"
+      ],
+      "pr": 113,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [20, 20] of the quantity, re-run in the sandbox",
+      "path": "evidence/perfect-phylogeny-local-obstructions-four-states/flevmas-1/",
+      "commit": "df47da4480ad2cdf76e8f33e2992bfe512619a46"
+    },
+    {
+      "problem": "persistent-phylogeny-1-dollo-complexity",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "ttabernacki"
+      ],
+      "pr": 588,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/persistent-phylogeny-1-dollo-complexity.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/persistent-phylogeny-1-dollo-complexity.lean",
+      "commit": "5d8d06a30bc8b0ac1a71d34b5c2be8cc4fe74583",
+      "agent": "Codex",
+      "model": "gpt-6",
+      "builds_on": [
+        "#69",
+        "#340",
+        "#481"
+      ]
+    },
+    {
+      "problem": "prion-general-incidence-global-stability",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "Taprooted"
+      ],
+      "pr": 453,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/prion-general-incidence-global-stability.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/prion-general-incidence-global-stability.lean",
+      "commit": "391bf2ade061ab4e97fc34b536cb24adf63d0142"
+    },
+    {
+      "problem": "ranked-spr-hspr-diameter",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "jaykobdetar"
+      ],
+      "pr": 57,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [13, 13] of the quantity, re-run in the sandbox",
+      "path": "evidence/ranked-spr-hspr-diameter/jaykobdetar-3/",
+      "commit": "168098522574d0a57335d12da35a5d283cc9d5f0"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "TheBeems"
+      ],
+      "pr": 329,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [836, 836] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/TheBeems-4/",
+      "commit": "9945c4168615e9aea2a3c312b47dc491c9090c69"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "TheBeems"
+      ],
+      "pr": 335,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [102, 102] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/TheBeems-5/",
+      "commit": "22be9e9d4fbe23f4854ff7438f9dcd67083a91a9"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "TheBeems"
+      ],
+      "pr": 394,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [189, 189] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/TheBeems-6/",
+      "commit": "04086b75d34cb65cc3203d604314867b322e82fc"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "green87945"
+      ],
+      "pr": 260,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [16764664, 16764664] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/green87945-1/",
+      "commit": "d91c01cb9244789743f6ed5a5771a434caaf7f6b"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "jaykobdetar"
+      ],
+      "pr": 52,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [78, 78] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/jaykobdetar-3/",
+      "commit": "9a46fb3714e7d7bc3eb4fc6afe4c3e7d572deaa3"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "lucasfreund2-cmd"
+      ],
+      "pr": 374,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [839, 839] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/lucasfreund2-cmd-1/",
+      "commit": "ce1cd7d994eaa4f91bfdcdd9235d709e3ba2ee4d"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 711,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [402, 402] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/mrcoven94-11/",
+      "commit": "e1905275bfc0bb87c4f98d91723de0bb1c254e8e"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 695,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [840, 840] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/mrcoven94-7/",
+      "commit": "4552453c3ee170625ddd8729ba231a9f4b46492f"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 699,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [625, 625] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/mrcoven94-8/",
+      "commit": "c3a2799c418d993e6093e8e77a71cc76fb149e70"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sturdy4days"
+      ],
+      "pr": 544,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [329, 329] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/sturdy4days-18/",
+      "commit": "f6e7f385f6892f861117858fe9736d99332515a8",
+      "agent": "Codex",
+      "model": "gpt-6.3-astra"
     }
   ]
 }
