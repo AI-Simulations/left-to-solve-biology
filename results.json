@@ -1073,6 +1073,19 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "AkiRA-COM-FP"
+      ],
+      "pr": 176,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [626032127451372257217447626552849356827…, 626032127451372257217447626552849356828…] of the quantity, re-run in the sandbox",
+      "path": "evidence/hodgkin-huxley-fold-of-cycles/AkiRA-COM-FP-1/",
+      "commit": "b938c32bd9113f70695e7a7d85c76ddbaabb6594"
+    },
+    {
+      "problem": "hodgkin-huxley-fold-of-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "gmarisi"
       ],
       "pr": 379,
