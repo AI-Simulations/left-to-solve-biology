@@ -898,6 +898,19 @@
         "#340",
         "#481"
       ]
+    },
+    {
+      "problem": "prion-general-incidence-global-stability",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "Taprooted"
+      ],
+      "pr": 453,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/prion-general-incidence-global-stability.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/prion-general-incidence-global-stability.lean",
+      "commit": "391bf2ade061ab4e97fc34b536cb24adf63d0142"
     }
   ]
 }
