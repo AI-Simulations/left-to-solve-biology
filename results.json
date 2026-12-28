@@ -902,6 +902,32 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "mrcoven94"
+      ],
+      "pr": 583,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [72, 300] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/mrcoven94-6/",
+      "commit": "8a21650f5fc3865ca37197dc01125272ff98cb1b"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 595,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1840, 19849] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/mrcoven94-7/",
+      "commit": "adaf510c84e67b53fb855e87ded374aaacfd783e"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "pankajarm"
       ],
       "pr": 302,
