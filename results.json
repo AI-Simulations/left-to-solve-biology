@@ -926,6 +926,19 @@
       "model": "gemini-4-neon-high"
     },
     {
+      "problem": "hodgkin-huxley-fold-of-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "leandromusser"
+      ],
+      "pr": 116,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [6.2603212744, 6.2603212746] of the quantity, re-run in the sandbox",
+      "path": "evidence/hodgkin-huxley-fold-of-cycles/leandromusser-1/",
+      "commit": "5989ee9e7d6078cbd4e15fd51de3372c520613b6"
+    },
+    {
       "problem": "luria-delbruck-dsd-threshold",
       "verify": "lean",
       "outcome": "proved",
