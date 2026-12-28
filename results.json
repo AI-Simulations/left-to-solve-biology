@@ -1088,6 +1088,19 @@
       "commit": "c426cfd04fc332242dc6d31735e5d8e70a1d1c1b"
     },
     {
+      "problem": "perfect-phylogeny-local-obstructions-four-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "flevmas"
+      ],
+      "pr": 113,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [20, 20] of the quantity, re-run in the sandbox",
+      "path": "evidence/perfect-phylogeny-local-obstructions-four-states/flevmas-1/",
+      "commit": "df47da4480ad2cdf76e8f33e2992bfe512619a46"
+    },
+    {
       "problem": "persistent-phylogeny-1-dollo-complexity",
       "verify": "lean",
       "outcome": "proved",
