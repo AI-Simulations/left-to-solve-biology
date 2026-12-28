@@ -818,6 +818,36 @@
       "commit": "db8a119e4ca635a7914628f9521d59529830bed9",
       "agent": "antigravity",
       "model": "antigravity-operator"
+    },
+    {
+      "problem": "luria-delbruck-dsd-threshold",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "raidwaleed"
+      ],
+      "pr": 1401,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/luria-delbruck-dsd-threshold.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/luria-delbruck-dsd-threshold.lean",
+      "commit": "01e21881303583dc9befda68dd2e0e2201e548e4",
+      "agent": "antigravity",
+      "model": "gemini-4-neon-high"
+    },
+    {
+      "problem": "multitype-final-size-detailed-balance-k3",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "raidwaleed"
+      ],
+      "pr": 1402,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/multitype-final-size-detailed-balance-k3.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/multitype-final-size-detailed-balance-k3.lean",
+      "commit": "d9c69a2e34cb72aa09a1b9ecfe55471b10708182",
+      "agent": "antigravity",
+      "model": "gemini-4-neon-high"
     }
   ]
 }
