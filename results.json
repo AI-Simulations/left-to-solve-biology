@@ -1082,6 +1082,19 @@
       "commit": "eb41ffa84848cfe0f85198911aed044956df53a9"
     },
     {
+      "problem": "leslie-holling-iii-limit-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "0thomas"
+      ],
+      "pr": 403,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [5, 5] of the quantity, re-run in the sandbox",
+      "path": "evidence/leslie-holling-iii-limit-cycles/0thomas-1/",
+      "commit": "d60fbfbc1552900baecb101f2bdf030f1b0d2ac6"
+    },
+    {
       "problem": "luria-delbruck-dsd-threshold",
       "verify": "lean",
       "outcome": "proved",
