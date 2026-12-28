@@ -1166,6 +1166,19 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "bjquinn"
+      ],
+      "pr": 518,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1010580545/8589934592, 1] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/bjquinn-2/",
+      "commit": "8d5f29a47f190758dbc73b2b8643362265f19d8a"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "mrcoven94"
       ],
       "pr": 477,
