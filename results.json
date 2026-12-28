@@ -1385,6 +1385,45 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "mrcoven94"
+      ],
+      "pr": 711,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [402, 402] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/mrcoven94-11/",
+      "commit": "e1905275bfc0bb87c4f98d91723de0bb1c254e8e"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 695,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [840, 840] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/mrcoven94-7/",
+      "commit": "4552453c3ee170625ddd8729ba231a9f4b46492f"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 699,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [625, 625] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/mrcoven94-8/",
+      "commit": "c3a2799c418d993e6093e8e77a71cc76fb149e70"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "sturdy4days"
       ],
       "pr": 544,
