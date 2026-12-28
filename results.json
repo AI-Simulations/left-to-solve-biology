@@ -863,6 +863,19 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "lubensky"
+      ],
+      "pr": 1223,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [376, 376] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-edit-distance-codes-short/lubensky-6/",
+      "commit": "750179e60deec8ea418e404f2adbb40acd442286"
+    },
+    {
+      "problem": "dna-edit-distance-codes-short",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "xor2k"
       ],
       "pr": 510,
