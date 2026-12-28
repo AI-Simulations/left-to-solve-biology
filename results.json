@@ -1504,6 +1504,21 @@
       "commit": "c426cfd04fc332242dc6d31735e5d8e70a1d1c1b"
     },
     {
+      "problem": "oncolytic-virotherapy-abernathy-conjecture",
+      "verify": "lean",
+      "outcome": "proved",
+      "by": [
+        "ttabernacki"
+      ],
+      "pr": 570,
+      "date": "2026-12-28",
+      "summary": "Lean proof of Statements/oncolytic-virotherapy-abernathy-conjecture.lean, compiled and audited by tools/guard.py",
+      "path": "proofs/oncolytic-virotherapy-abernathy-conjecture.lean",
+      "commit": "52057dc5984e1fe1d287c5dbd6ea6c381e0117b4",
+      "agent": "claude-code",
+      "model": "claude-opus-5-5"
+    },
+    {
       "problem": "perfect-phylogeny-local-obstructions-four-states",
       "verify": "certified",
       "outcome": "certified",
