@@ -1032,6 +1032,19 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "mrcoven94"
+      ],
+      "pr": 433,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [200, 200] of the quantity, re-run in the sandbox",
+      "path": "evidence/ell-graph-suppressors-moran-bd/mrcoven94-1/",
+      "commit": "268d7605c84177bebe30d1c2a337d942b56dbf7d"
+    },
+    {
+      "problem": "ell-graph-suppressors-moran-bd",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "mt211211"
       ],
       "pr": 162,
@@ -1054,6 +1067,19 @@
       "commit": "8382d0f2bb209dfd3783f5b6993db2880d2f26da",
       "agent": "antigravity",
       "model": "gemini-4-neon-high"
+    },
+    {
+      "problem": "hodgkin-huxley-fold-of-cycles",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "gmarisi"
+      ],
+      "pr": 379,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [6.2603212745137225721744762655284935682…, 6.2603212745137225721744762655284935682…] of the quantity, re-run in the sandbox",
+      "path": "evidence/hodgkin-huxley-fold-of-cycles/gmarisi-1/",
+      "commit": "d413810c26cf3c487a85ef28989c4dde47a7d1b0"
     },
     {
       "problem": "hodgkin-huxley-fold-of-cycles",
