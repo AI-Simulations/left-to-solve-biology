@@ -902,6 +902,32 @@
       "commit": "596c1b444bb313a1225442438420ebe141895bcc"
     },
     {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 46,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1935833/8388608, 1935833/8388608] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-5/",
+      "commit": "331790a192cf4e0e551e1af5a9203b14621e7e19"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 83,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [806597/2097152, 806597/2097152] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-6/",
+      "commit": "bf7fc5ce5f40246c38039771e9daede5f1535e50"
+    },
+    {
       "problem": "multitype-final-size-detailed-balance-k3",
       "verify": "lean",
       "outcome": "proved",
