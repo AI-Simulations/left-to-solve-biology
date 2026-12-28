@@ -1268,6 +1268,58 @@
       "commit": "793dfe8788bfe71d4e01693c57a7179951d4dd4e"
     },
     {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 87,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [17, 17] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-5/",
+      "commit": "5b023c61e16f67f502da25d2d48d3bfc344bdb9a"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 88,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [19, 19] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-6/",
+      "commit": "6ef3e9982f83cb3a4915d8990666e85fdfc63bda"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 103,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [21, 21] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-7/",
+      "commit": "b4b6095b940af31105cf707c9741a9c3be10c6bc"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 104,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [23, 23] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-8/",
+      "commit": "c22ae38096d60d14264b57d034a862fbc9afa899"
+    },
+    {
       "problem": "nimfa-sis-decay-complete-graph-bound",
       "verify": "lean",
       "outcome": "proved",
