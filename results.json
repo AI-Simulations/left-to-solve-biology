@@ -833,6 +833,45 @@
       "commit": "0e08e2f7ff2f195f0ce383c952f2f94e3ffff50f"
     },
     {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "pankajarm"
+      ],
+      "pr": 302,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [172, 1024] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/pankajarm-1/",
+      "commit": "b020cd7fdc3da00f27983d9be06a016450b9e48f"
+    },
+    {
+      "problem": "dna-codes-constant-gc-content",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 98,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [288, 288] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-codes-constant-gc-content/sobrien032-1/",
+      "commit": "7e37bc13f34182935f23024204be96c596b21e7b"
+    },
+    {
+      "problem": "dna-edit-distance-codes-short",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "xor2k"
+      ],
+      "pr": 510,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [368, 368] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-edit-distance-codes-short/xor2k-1/",
+      "commit": "034ef670512e864590328aa7c463f2d6d067137f"
+    },
+    {
       "problem": "glucose-insulin-sdm-global-stability",
       "verify": "lean",
       "outcome": "proved",
