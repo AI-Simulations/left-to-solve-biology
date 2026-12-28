@@ -902,6 +902,32 @@
       "verify": "certified",
       "outcome": "certified",
       "by": [
+        "mrcoven94"
+      ],
+      "pr": 459,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [120, 172] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-edit-distance-codes-short/mrcoven94-1/",
+      "commit": "87e088ac2b48a77235a7ea6aed1bcd2c36676e78"
+    },
+    {
+      "problem": "dna-edit-distance-codes-short",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 470,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [120, 171] of the quantity, re-run in the sandbox",
+      "path": "evidence/dna-edit-distance-codes-short/mrcoven94-2/",
+      "commit": "f3627e60856aa10c17b543fe930b518c78b8fa19"
+    },
+    {
+      "problem": "dna-edit-distance-codes-short",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
         "xor2k"
       ],
       "pr": 510,
@@ -965,6 +991,19 @@
       "summary": "Certified enclosure [1.49704187012, 1.49704187013] of the quantity, re-run in the sandbox",
       "path": "evidence/max-number-of-ess/jaykobdetar-1/",
       "commit": "e0eec708ee220c5b3ef26bc3ace93f0b64ff02a4"
+    },
+    {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 477,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [573658240579/4398046511104, 573658240579/4398046511104] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/mrcoven94-2/",
+      "commit": "a4b32a80340235dbf20b56252bc797d92947de99"
     },
     {
       "problem": "minimizer-density-lower-bound-dna",
@@ -1071,6 +1110,32 @@
       "commit": "d9c69a2e34cb72aa09a1b9ecfe55471b10708182",
       "agent": "antigravity",
       "model": "gemini-4-neon-high"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "andreasfp96-stack"
+      ],
+      "pr": 65,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [9, 9] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/andreasfp96-stack-1/",
+      "commit": "4b50bf57e91946afe7335e1f9b3d178b4b1f5735"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mrcoven94"
+      ],
+      "pr": 571,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [19999999, 19999999] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/mrcoven94-1/",
+      "commit": "ab35e3e8b28eb668cd662e3046a067f2db7477d0"
     },
     {
       "problem": "nimfa-sis-decay-complete-graph-bound",
