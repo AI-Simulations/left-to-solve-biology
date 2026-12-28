@@ -820,6 +820,19 @@
       "model": "antigravity-operator"
     },
     {
+      "problem": "and-net-attractive-cycle-local-negative-cycle",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "jaykobdetar"
+      ],
+      "pr": 56,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [0, 0] of the quantity, re-run in the sandbox",
+      "path": "evidence/and-net-attractive-cycle-local-negative-cycle/jaykobdetar-1/",
+      "commit": "831375d9b6d864f67f53c8ec6d97f93eb6bc982c"
+    },
+    {
       "problem": "bd-reducers-of-fixation-exist",
       "verify": "certified",
       "outcome": "certified",
@@ -926,6 +939,19 @@
       "commit": "01e21881303583dc9befda68dd2e0e2201e548e4",
       "agent": "antigravity",
       "model": "gemini-4-neon-high"
+    },
+    {
+      "problem": "max-number-of-ess",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "jaykobdetar"
+      ],
+      "pr": 53,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [1.49704187012, 1.49704187013] of the quantity, re-run in the sandbox",
+      "path": "evidence/max-number-of-ess/jaykobdetar-1/",
+      "commit": "e0eec708ee220c5b3ef26bc3ace93f0b64ff02a4"
     },
     {
       "problem": "minimizer-density-lower-bound-dna",
