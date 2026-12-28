@@ -1229,6 +1229,45 @@
       "commit": "ab35e3e8b28eb668cd662e3046a067f2db7477d0"
     },
     {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 72,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [11, 11] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-2/",
+      "commit": "2d58c45078a098a20a28cb7ae298cf4fb9e04d06"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 73,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [13, 13] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-3/",
+      "commit": "99f0678d37afe2ab97e2af7bdd8999a0ac7cced6"
+    },
+    {
+      "problem": "n-site-phosphorylation-2n-1-steady-states",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 86,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [15, 15] of the quantity, re-run in the sandbox",
+      "path": "evidence/n-site-phosphorylation-2n-1-steady-states/sobrien032-4/",
+      "commit": "793dfe8788bfe71d4e01693c57a7179951d4dd4e"
+    },
+    {
       "problem": "nimfa-sis-decay-complete-graph-bound",
       "verify": "lean",
       "outcome": "proved",
