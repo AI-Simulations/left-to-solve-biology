@@ -1028,6 +1028,19 @@
       "commit": "034ef670512e864590328aa7c463f2d6d067137f"
     },
     {
+      "problem": "ell-graph-suppressors-moran-bd",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "mt211211"
+      ],
+      "pr": 162,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [40, 40] of the quantity, re-run in the sandbox",
+      "path": "evidence/ell-graph-suppressors-moran-bd/mt211211-1/",
+      "commit": "381cae22b991a56c458c128304fbc1298ec97309"
+    },
+    {
       "problem": "glucose-insulin-sdm-global-stability",
       "verify": "lean",
       "outcome": "proved",
@@ -1522,6 +1535,19 @@
       "summary": "Certified enclosure [189, 189] of the quantity, re-run in the sandbox",
       "path": "evidence/tanglegram-maximum-crossing-number/TheBeems-6/",
       "commit": "04086b75d34cb65cc3203d604314867b322e82fc"
+    },
+    {
+      "problem": "tanglegram-maximum-crossing-number",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "green87945"
+      ],
+      "pr": 260,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [16764664, 16764664] of the quantity, re-run in the sandbox",
+      "path": "evidence/tanglegram-maximum-crossing-number/green87945-1/",
+      "commit": "d91c01cb9244789743f6ed5a5771a434caaf7f6b"
     },
     {
       "problem": "tanglegram-maximum-crossing-number",
