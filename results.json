@@ -1032,6 +1032,19 @@
       "commit": "c6a29ae1924cf82af6df88107e2f65c585cd7b15"
     },
     {
+      "problem": "minimizer-density-lower-bound-dna",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "sobrien032"
+      ],
+      "pr": 107,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [26843547/134217728, 26843547/134217728] of the quantity, re-run in the sandbox",
+      "path": "evidence/minimizer-density-lower-bound-dna/sobrien032-8/",
+      "commit": "0c42951e8b90380ea270cbf111d2cd84c48933ac"
+    },
+    {
       "problem": "multitype-final-size-detailed-balance-k3",
       "verify": "lean",
       "outcome": "proved",
@@ -1106,6 +1119,19 @@
       "summary": "Lean proof of Statements/prion-general-incidence-global-stability.lean, compiled and audited by tools/guard.py",
       "path": "proofs/prion-general-incidence-global-stability.lean",
       "commit": "391bf2ade061ab4e97fc34b536cb24adf63d0142"
+    },
+    {
+      "problem": "ranked-spr-hspr-diameter",
+      "verify": "certified",
+      "outcome": "certified",
+      "by": [
+        "jaykobdetar"
+      ],
+      "pr": 57,
+      "date": "2026-12-28",
+      "summary": "Certified enclosure [13, 13] of the quantity, re-run in the sandbox",
+      "path": "evidence/ranked-spr-hspr-diameter/jaykobdetar-3/",
+      "commit": "168098522574d0a57335d12da35a5d283cc9d5f0"
     },
     {
       "problem": "tanglegram-maximum-crossing-number",
