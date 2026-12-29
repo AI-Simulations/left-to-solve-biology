@@ -112,6 +112,23 @@ def short(x, n=40):
     return x if len(x) <= n else x[: n - 1] + "…"
 
 
+AUTO_RE = re.compile(r"Certified (?:enclosure \[[^\]]*\] of the quantity|at (?:least|most) \S+), re-run in the sandbox")
+
+
+def one_sided(p, claim):
+    """"least" or "most" when a claim [x, x] for a problem with a record per cell shows one bound only: the record asked
+    for is a lower bound (a code of 288 words proves "at least 288") or an upper bound. The claim's own cell decides; a
+    claim that names none, every cell of the problem. None: both ends stand, or it cannot be told."""
+    lo, hi = claim["interval"]
+    cells = (p.get("target") or {}).get("cells")
+    if lo.strip() != hi.strip() or not isinstance(cells, dict) or not cells:
+        return None
+    if "cell" in claim and claim["cell"] not in cells:
+        return None
+    sides = {tuple(sorted(c.get("beat") or {})) for c in ([cells[claim["cell"]]] if "cell" in claim else cells.values())}
+    return {(("lower",),): "least", (("upper",),): "most"}.get(tuple(sides))
+
+
 def problems(root):
     d = os.path.join(root, "problems")
     out = {}
@@ -176,6 +193,9 @@ def scan(root):
                     biology_claim.interval(claim["interval"], "claimed")
                     lo, hi = claim["interval"]
                     summary = f"Certified enclosure [{short(lo.strip())}, {short(hi.strip())}] of the quantity, re-run in the sandbox"
+                    side = one_sided(p, claim)
+                    if side:
+                        summary = f"Certified at {side} {short(lo.strip())}, re-run in the sandbox"
                 except Exception:
                     pass
             e = {"problem": pid, "verify": v, "outcome": ALLOWED[v][0], "by": [m_dir.group(1)], "pr": m["pr"],
@@ -201,7 +221,8 @@ def merge(old, new):
                 e["signed_off"] = True
             if isinstance(o.get("summary"), str) and o["summary"].strip():
                 s = o["summary"].strip()
-                if 5 <= len(s) <= 300 and not biology_check.BAD_RE.search(s):
+                # (this tool's own words are written again, never kept as if a maintainer had chosen them)
+                if 5 <= len(s) <= 300 and not biology_check.BAD_RE.search(s) and not AUTO_RE.fullmatch(s):
                     e["summary"] = s
             if o.get("outcome") in ALLOWED.get(e["verify"], []):
                 e["outcome"] = o["outcome"]
@@ -209,9 +230,12 @@ def merge(old, new):
                 e["by"] = o["by"]
         out.append(e)
     manual = [r for r in old if isinstance(r, dict) and not isinstance(r.get("path"), str)]
-    rows = manual + out
-    rows.sort(key=lambda r: (str(r.get("date", "")), str(r.get("problem", "")), str(r.get("path", ""))))
-    return rows
+    # filing order (the pull request's number, then the path), never the merge date: two results merged the same day, or
+    # a later one merged first, must not put the later filing ahead. The entries recorded by hand come first, by date.
+    manual.sort(key=lambda r: (str(r.get("date", "")), str(r.get("problem", ""))))
+    # (0: a commit that names no pull request; last, it claims no place)
+    out.sort(key=lambda r: (r["pr"] or float("inf"), r["path"]))
+    return manual + out
 
 
 def render(root):
