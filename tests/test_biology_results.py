@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as d:
     data = json.loads(br.render(d))
     rows = data["results"]
     paths = [r.get("path") for r in rows]
-    ok(paths == [None, f"{D}/", f"proofs/{LID}.lean"], f"one entry per contribution, sorted by date (got {paths})")
+    ok(paths == [None, f"{D}/", f"proofs/{LID}.lean"], f"one entry per contribution, in filing order (got {paths})")
     c = rows[1]
     ok(c["problem"] == CID and c["verify"] == "certified" and c["outcome"] == "certified" and c["by"] == ["alice"] and c["pr"] == 12
        and c["date"] == "2026-12-02" and c["agent"] == "claude-code" and c["model"] == "claude-opus-5-5", "certified entry: contract, author, pr, date, agent, model")
@@ -94,6 +94,22 @@ with tempfile.TemporaryDirectory() as d:
     again = json.loads(br.render(d))["results"]
     ok(again[2].get("signed_off") is True and again[2]["summary"] == "EXAMPLE maintainer summary", "signed_off and summary kept")
     ok(again[1]["outcome"] == "certified", "an outcome the contract does not allow is not kept")
+
+    # filing order: a request filed first (#12) but merged last still comes first; one with no number comes last
+    e = lambda pr, path, date: {"problem": CID, "verify": "certified", "outcome": "certified", "by": ["x"], "pr": pr, "date": date, "summary": "EXAMPLE", "path": path}
+    order = br.merge([], [e(40, "b/", "2026-12-01"), e(12, "z/", "2026-12-28"), e(0, "a/", "2026-11-01"), e(40, "a/", "2026-12-01"), e(9, "y/", "2026-12-28")])
+    ok([(r["pr"], r["path"]) for r in order] == [(9, "y/"), (12, "z/"), (40, "a/"), (40, "b/"), (0, "a/")], "sorted by pull request number, then path")
+
+    # one bound only: "at least"; both ends, or not to be told: the interval as claimed
+    P1 = {"target": {"cells": {"A": {"beat": {"lower": "272"}}, "B": {"beat": {"lower": "30"}}}}}
+    P2 = {"target": {"cells": {"A": {"beat": {"lower": "272"}}, "B": {"beat": {"upper": "30"}}, "C": {"beat": {"lower": "1", "upper": "9"}}}}}
+    I = lambda lo, hi, **k: {"interval": [lo, hi], **k}
+    ok(br.one_sided(P1, I("288", "288")) == "least" and br.one_sided(P1, I("288", "288", cell="A")) == "least", "at least: only lower records")
+    ok(br.one_sided(P2, I("29", "29", cell="B")) == "most" and br.one_sided(P2, I("5", "5", cell="C")) is None, "at most: an upper record; both sides: neither")
+    ok(br.one_sided(P2, I("5", "5")) is None and br.one_sided(P1, I("5", "5", cell="Z")) is None, "no cell named and the records differ, or an unknown cell: neither")
+    ok(br.one_sided(P1, I("172", "1024")) is None and br.one_sided({}, I("5", "5")) is None, "two different ends, or no record per cell: the interval")
+    old = [dict(e(12, "z/", "2026-12-28"), summary="Certified enclosure [288, 288] of the quantity, re-run in the sandbox")]
+    ok(br.merge(old, [dict(e(12, "z/", "2026-12-28"), summary="Certified at least 288, re-run in the sandbox")])[0]["summary"].startswith("Certified at least 288"), "the tool's own old words are replaced")
 
     # one git log for every path (History) gives what one git log per path (commit_of) gives, merge commits included
     git("checkout", "-q", "-b", "side", "HEAD~2")
